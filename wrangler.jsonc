@@ -3,9 +3,9 @@
   // بدون أي ملف main لـ Worker وبدون Cron أو KV أو D1 أو R2 لضمان صفر استدعاءات برمجية على السيرفر.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "noor-offline-islamic-pwa",
+  "name": "rooh",
   "compatibility_date": "2025-03-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
   }
 }
