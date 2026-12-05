@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-02T19:55:24.126Z",
+  "integrityVerified": true,
+  "files": {
+    "quran-uthmani.json": {
+      "source": "Tanzil Project (quran-uthmani, Hafs an Asim) via api.alquran.cloud/v1/quran/quran-uthmani",
+      "license": "Creative Commons Attribution 3.0 (Tanzil.net — verbatim Uthmani text)",
+      "surahCount": 114,
+      "ayahCount": 6236,
+      "pageCount": 604,
+      "juzCount": 30,
+      "hizbQuarterCount": 240,
+      "sajdaCount": 15,
+      "bytes": 1909365,
+      "sha256": "96b161dfc42c9e289f4d4437a25ce80041f37d6f640bd1e02173cf9ad370649e"
+    },
+    "adhkar.json": {
+      "source": "حصن المسلم من أذكار الكتاب والسنة — د. سعيد بن علي بن وهف القحطاني (مع استخلاص الآيات برمجياً من مصحف Tanzil العثماني)",
+      "license": "Public Domain / Open Islamic Heritage",
+      "categoryCount": 8,
+      "itemCount": 68,
+      "bytes": 43598,
+      "sha256": "05296b6e2144c61e0ff0e749f7908ac6544a3f33ec01ad24cfcdbc402bd3176d"
+    }
+  },
+  "optionalFont": {
+    "available": false
+  }
+}

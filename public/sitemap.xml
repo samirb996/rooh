@@ -1,0 +1,1084 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://rooh.samirb.com/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/adhkar</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/adhkar?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/adhkar?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/adhkar" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/prayer</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/prayer?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/prayer?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/prayer" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/qibla</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/qibla?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/qibla?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/qibla" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/tasbih</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/tasbih?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/tasbih?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/tasbih" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/1</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/1?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/1?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/1" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/2</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/2?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/2?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/2" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/3</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/3?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/3?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/3" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/4</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/4?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/4?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/4" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/5</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/5?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/5?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/5" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/6</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/6?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/6?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/6" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/7</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/7?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/7?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/7" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/8</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/8?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/8?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/8" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/9</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/9?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/9?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/9" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/10</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/10?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/10?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/10" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/11</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/11?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/11?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/11" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/12</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/12?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/12?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/12" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/13</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/13?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/13?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/13" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/14</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/14?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/14?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/14" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/15</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/15?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/15?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/15" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/16</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/16?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/16?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/16" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/17</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/17?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/17?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/17" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/18</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/18?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/18?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/18" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/19</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/19?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/19?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/19" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/20</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/20?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/20?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/20" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/21</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/21?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/21?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/21" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/22</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/22?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/22?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/22" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/23</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/23?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/23?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/23" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/24</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/24?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/24?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/24" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/25</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/25?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/25?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/25" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/26</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/26?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/26?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/26" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/27</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/27?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/27?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/27" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/28</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/28?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/28?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/28" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/29</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/29?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/29?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/29" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/30</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/30?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/30?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/30" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/31</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/31?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/31?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/31" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/32</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/32?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/32?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/32" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/33</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/33?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/33?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/33" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/34</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/34?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/34?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/34" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/35</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/35?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/35?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/35" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/36</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/36?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/36?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/36" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/37</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/37?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/37?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/37" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/38</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/38?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/38?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/38" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/39</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/39?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/39?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/39" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/40</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/40?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/40?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/40" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/41</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/41?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/41?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/41" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/42</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/42?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/42?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/42" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/43</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/43?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/43?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/43" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/44</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/44?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/44?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/44" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/45</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/45?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/45?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/45" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/46</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/46?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/46?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/46" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/47</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/47?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/47?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/47" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/48</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/48?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/48?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/48" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/49</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/49?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/49?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/49" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/50</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/50?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/50?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/50" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/51</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/51?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/51?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/51" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/52</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/52?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/52?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/52" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/53</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/53?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/53?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/53" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/54</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/54?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/54?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/54" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/55</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/55?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/55?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/55" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/56</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/56?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/56?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/56" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/57</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/57?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/57?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/57" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/58</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/58?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/58?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/58" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/59</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/59?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/59?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/59" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/60</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/60?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/60?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/60" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/61</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/61?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/61?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/61" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/62</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/62?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/62?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/62" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/63</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/63?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/63?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/63" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/64</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/64?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/64?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/64" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/65</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/65?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/65?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/65" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/66</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/66?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/66?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/66" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/67</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/67?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/67?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/67" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/68</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/68?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/68?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/68" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/69</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/69?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/69?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/69" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/70</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/70?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/70?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/70" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/71</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/71?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/71?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/71" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/72</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/72?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/72?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/72" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/73</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/73?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/73?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/73" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/74</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/74?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/74?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/74" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/75</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/75?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/75?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/75" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/76</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/76?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/76?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/76" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/77</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/77?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/77?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/77" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/78</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/78?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/78?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/78" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/79</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/79?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/79?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/79" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/80</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/80?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/80?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/80" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/81</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/81?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/81?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/81" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/82</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/82?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/82?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/82" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/83</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/83?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/83?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/83" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/84</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/84?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/84?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/84" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/85</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/85?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/85?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/85" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/86</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/86?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/86?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/86" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/87</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/87?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/87?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/87" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/88</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/88?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/88?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/88" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/89</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/89?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/89?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/89" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/90</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/90?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/90?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/90" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/91</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/91?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/91?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/91" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/92</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/92?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/92?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/92" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/93</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/93?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/93?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/93" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/94</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/94?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/94?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/94" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/95</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/95?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/95?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/95" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/96</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/96?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/96?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/96" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/97</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/97?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/97?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/97" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/98</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/98?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/98?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/98" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/99</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/99?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/99?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/99" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/100</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/100?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/100?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/100" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/101</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/101?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/101?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/101" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/102</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/102?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/102?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/102" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/103</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/103?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/103?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/103" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/104</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/104?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/104?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/104" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/105</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/105?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/105?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/105" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/106</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/106?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/106?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/106" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/107</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/107?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/107?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/107" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/108</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/108?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/108?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/108" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/109</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/109?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/109?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/109" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/110</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/110?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/110?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/110" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/111</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/111?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/111?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/111" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/112</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/112?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/112?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/112" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/113</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/113?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/113?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/113" />
+  </url>
+  <url>
+    <loc>https://rooh.samirb.com/quran/surah/114</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://rooh.samirb.com/quran/surah/114?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://rooh.samirb.com/quran/surah/114?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rooh.samirb.com/quran/surah/114" />
+  </url>
+</urlset>

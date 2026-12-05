@@ -1,0 +1,227 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   Semantic Three-Theme Architecture:
+   1. cream  — النهاري الورقي الكريمي المريح للعين
+   2. dark   — الليلي الداكن المتزن
+   3. amoled — وضع AMOLED الأسود الصافي
+   ============================================================================ */
+
+:root,
+html[data-theme="cream"] {
+  --bg-desktop: #EAE3D5;
+  --bg-canvas: #FAF6EE;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2ECE0;
+  --bg-elevated: #FFFDF9;
+  --text-primary: #1C1915;
+  --text-secondary: #534B40;
+  --text-muted: #7D7365;
+  --border-subtle: rgba(28, 25, 21, 0.09);
+  --border-strong: rgba(28, 25, 21, 0.16);
+  --accent: #0F5C47;
+  --accent-hover: #0B4736;
+  --accent-soft: rgba(15, 92, 71, 0.10);
+  --accent-text: #FFFFFF;
+  --gold-ornament: #A67C37;
+  --gold-soft: rgba(166, 124, 55, 0.12);
+  --danger: #B42318;
+  --danger-soft: rgba(180, 35, 24, 0.10);
+  color-scheme: light;
+}
+
+html[data-theme="emerald"] {
+  --bg-desktop: #061D17;
+  --bg-canvas: #0B2A21;
+  --bg-surface: #10382C;
+  --bg-subtle: #164638;
+  --bg-elevated: #0E3328;
+  --text-primary: #F6F2E8;
+  --text-secondary: #C8D6CE;
+  --text-muted: #8FA99E;
+  --border-subtle: rgba(232, 201, 136, 0.14);
+  --border-strong: rgba(232, 201, 136, 0.26);
+  --accent: #E8C988;
+  --accent-hover: #D6B46E;
+  --accent-soft: rgba(232, 201, 136, 0.15);
+  --accent-text: #07221A;
+  --gold-ornament: #E8C988;
+  --gold-soft: rgba(232, 201, 136, 0.16);
+  --danger: #F97066;
+  --danger-soft: rgba(249, 112, 102, 0.16);
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] {
+  --bg-desktop: #0A0E0D;
+  --bg-canvas: #121816;
+  --bg-surface: #1A2220;
+  --bg-subtle: #222C29;
+  --bg-elevated: #202A27;
+  --text-primary: #EFECE6;
+  --text-secondary: #B8B2A6;
+  --text-muted: #857F74;
+  --border-subtle: rgba(239, 236, 230, 0.09);
+  --border-strong: rgba(239, 236, 230, 0.16);
+  --accent: #34D399;
+  --accent-hover: #28B883;
+  --accent-soft: rgba(52, 211, 153, 0.13);
+  --accent-text: #06281E;
+  --gold-ornament: #E3BE78;
+  --gold-soft: rgba(227, 190, 120, 0.14);
+  --danger: #F97066;
+  --danger-soft: rgba(249, 112, 102, 0.14);
+  color-scheme: dark;
+}
+
+html[data-theme="amoled"] {
+  --bg-desktop: #000000;
+  --bg-canvas: #000000;
+  --bg-surface: #0B0E0D;
+  --bg-subtle: #141917;
+  --bg-elevated: #111614;
+  --text-primary: #F5F2EC;
+  --text-secondary: #B5AFA4;
+  --text-muted: #7C776D;
+  --border-subtle: rgba(245, 242, 236, 0.11);
+  --border-strong: rgba(245, 242, 236, 0.20);
+  --accent: #34D399;
+  --accent-hover: #28B883;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --accent-text: #041E16;
+  --gold-ornament: #E8C988;
+  --gold-soft: rgba(232, 201, 136, 0.14);
+  --danger: #F97066;
+  --danger-soft: rgba(249, 112, 102, 0.14);
+  color-scheme: dark;
+}
+
+/* ============================================================================
+   Viewport Shell & Native App Discipline
+   ============================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100dvh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-desktop);
+  color: var(--text-primary);
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Typography Families */
+.font-quran {
+  font-family: 'Amiri Quran', serif;
+  line-height: 2.25;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+.font-ui {
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe Touch & Text Selection Policy */
+button,
+[role="button"],
+[role="tab"],
+a,
+select,
+summary,
+.ui-control {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.selectable-text {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Prevent iOS Safari auto-zoom on form fields (>= 16px mandatory) */
+input,
+select,
+textarea {
+  font-size: 16px;
+  font-family: inherit;
+}
+
+/* Visible Accessibility Focus Rings */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Safe-Area Helpers */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Clean Scrollbars inside Mobile Scroll Panes */
+.app-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.app-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.app-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* Lightweight Compositor Transitions & Reduced Motion Compliance */
+.smooth-press {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), opacity 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.smooth-press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .smooth-press:active {
+    transform: none;
+  }
+}

@@ -1,0 +1,9 @@
+# Rouh (رووح) — Holy Quran, Adhkar & Prayer Times PWA
+# Search Engine Crawler Directives
+
+User-agent: *
+Allow: /
+Disallow: /settings
+
+# XML Sitemap (Core Routes + 114 Surahs + Multilingual Alternates)
+Sitemap: https://rooh.samirb.com/sitemap.xml
