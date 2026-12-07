@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="600" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#091B15"/>
+      <stop offset="100%" stop-color="#113429"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="260" rx="22" fill="url(#bg)"/>
+  <rect x="1" y="1" width="598" height="258" rx="21" stroke="rgba(232,201,136,0.22)" stroke-width="1.5"/>
+  
+    <!-- Social Media In-App Browser Menu -->
+    <rect x="54" y="28" width="492" height="204" rx="24" fill="#122C24" stroke="rgba(232,201,136,0.22)" stroke-width="1.5"/>
+    <rect x="76" y="48" width="448" height="50" rx="14" fill="#19392F"/>
+    <text x="102" y="79" fill="#9FB5AC" font-family="system-ui, sans-serif" font-size="15" font-weight="600">rooh.samirb.com</text>
+    <!-- Highlighted Top Corner 3 dots -->
+    <circle cx="492" cy="73" r="18" fill="rgba(52,211,153,0.18)" stroke="#34D399" stroke-width="2.2" filter="url(#glow)"/>
+    <circle cx="484" cy="73" r="2.5" fill="#34D399"/>
+    <circle cx="492" cy="73" r="2.5" fill="#34D399"/>
+    <circle cx="500" cy="73" r="2.5" fill="#34D399"/>
+    <!-- Open in Browser Option -->
+    <rect x="116" y="126" width="388" height="74" rx="16" fill="rgba(52,211,153,0.16)" stroke="#34D399" stroke-width="2.5" filter="url(#glow)"/>
+    <rect x="448" y="145" width="38" height="38" rx="11" fill="#34D399"/>
+    <path d="M461 170 l12 -12 M464 158 h9 v9" stroke="#06241B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="434" y="158" text-anchor="end" fill="#F5F2EC" font-family="system-ui, sans-serif" font-size="17.5" font-weight="800">فتح في المتصفح (Chrome / Safari)</text>
+    <text x="434" y="182" text-anchor="end" fill="#34D399" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">Open in external browser</text>
+  
+</svg>

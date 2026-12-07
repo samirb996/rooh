@@ -44,6 +44,7 @@ export type AdhanVoiceId =
 export type AdhanSoundId = 'silent' | AdhanVoiceId;
 
 export type PrayerCalendarMode = 'hijri' | 'gregorian';
+export type PersistentPrayerMode = 'off' | 'before_1h' | 'always';
 
 export type PrayerSoundSettings = Partial<
   Record<'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha', AdhanSoundId>
@@ -93,6 +94,7 @@ export interface AppSettings {
   notificationsEnabled?: boolean;
   adhanNotificationsEnabled?: boolean;
   persistentNextPrayerNotification?: boolean;
+  persistentNextPrayerMode?: PersistentPrayerMode;
   prePrayerReminderMinutes?: 0 | 5 | 10 | 15;
   location: UserLocationConfig;
   calculationMethod: CalculationMethodId;

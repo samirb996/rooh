@@ -41,6 +41,7 @@ export const SmartInstallOrOfflineCard: React.FC = () => {
   const [showOfflineModal, setShowOfflineModal] = useState(false);
   const [autoRunOfflineDownload, setAutoRunOfflineDownload] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [showManualOpenHint, setShowManualOpenHint] = useState(false);
 
   const silentSyncRanRef = useRef(false);
 
@@ -97,10 +98,27 @@ export const SmartInstallOrOfflineCard: React.FC = () => {
   };
 
   const handleCopyCurrentUrl = async () => {
+    const url = window.location.href;
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(url);
       setCopiedUrl(true);
-      window.setTimeout(() => setCopiedUrl(false), 2200);
+      window.setTimeout(() => setCopiedUrl(false), 2500);
+      return;
+    } catch {
+      // Fallback for restricted social WebViews where navigator.clipboard is blocked
+    }
+    try {
+      const input = document.createElement('textarea');
+      input.value = url;
+      input.setAttribute('readonly', '');
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      setCopiedUrl(true);
+      window.setTimeout(() => setCopiedUrl(false), 2500);
     } catch {
       // Ignore
     }
@@ -108,18 +126,24 @@ export const SmartInstallOrOfflineCard: React.FC = () => {
 
   const handleOpenInDefaultBrowser = () => {
     const loc = window.location;
-    if (isAndroid) {
-      // Android Intent opens the URL directly in the user's external default browser (Chrome / Samsung Internet)
-      const pathAndQuery = `${loc.host}${loc.pathname}${loc.search}${loc.hash}`;
-      const intentUrl = `intent://${pathAndQuery}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
-      window.location.href = intentUrl;
+    const ua = (navigator.userAgent || '').toLowerCase();
+    // TikTok, Instagram, and Snapchat WebViews block intent:// URLs and show an OS "Cannot perform action" error.
+    const isStrictWebView = /tiktok|musical_ly|bytedance|instagram|snapchat/.test(ua);
+
+    if (isStrictWebView || isIOS) {
+      handleCopyCurrentUrl();
+      setShowManualOpenHint(true);
       return;
     }
-    if (isIOS) {
-      // Attempt Safari handoff where supported and copy link as guaranteed fallback
+
+    if (isAndroid) {
+      // Chrome intent with safe browser_fallback_url for non-strict Android WebViews
+      const pathAndQuery = `${loc.host}${loc.pathname}${loc.search}${loc.hash}`;
+      const fallback = encodeURIComponent(loc.href);
+      const intentUrl = `intent://${pathAndQuery}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${fallback};end`;
       handleCopyCurrentUrl();
-      const safariUrl = `x-safari-https://${loc.host}${loc.pathname}${loc.search}${loc.hash}`;
-      window.location.href = safariUrl;
+      setShowManualOpenHint(true);
+      window.location.href = intentUrl;
       return;
     }
     window.open(loc.href, '_blank', 'noopener,noreferrer');
@@ -209,6 +233,35 @@ export const SmartInstallOrOfflineCard: React.FC = () => {
               </span>
             </button>
           </div>
+
+          {showManualOpenHint && (
+            <div className="space-y-2">
+              <div
+                role="status"
+                className="rounded-xl border px-3 py-2 text-[11px] font-semibold leading-relaxed"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--accent)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {isIOS
+                  ? locale === 'ar'
+                    ? 'تم نسخ الرابط ✓ — اضغط (⋯) أو أيقونة Safari أسفل الشاشة ثم اختر «فتح في Safari»، أو الصقه مباشرة في Safari.'
+                    : 'Link copied ✓ — Tap (⋯) or the Safari icon and choose "Open in Safari", or paste directly in Safari.'
+                  : locale === 'ar'
+                    ? 'تم نسخ الرابط ✓ — اضغط على النقاط الثلاث (⋯) أو (⋮) أعلى الشاشة ثم اختر «فتح في المتصفح»، أو الصقه في Chrome.'
+                    : 'Link copied ✓ — Tap the menu (⋯ / ⋮) at the top corner and choose "Open in browser", or paste in Chrome.'}
+              </div>
+              <img
+                src="/guides/inapp-open.svg"
+                alt={locale === 'ar' ? 'شرح الفتح في المتصفح الأساسي' : 'Open in default browser guide'}
+                className="w-full rounded-xl border object-contain"
+                style={{ borderColor: 'var(--border-strong)' }}
+                loading="lazy"
+              />
+            </div>
+          )}
         </div>
       ) : !isStandalone && isIOSNonSafari ? (
         /* STATE A2: iPhone / iPad opened in Chrome/Firefox/Edge instead of Safari -> Guide to Safari */

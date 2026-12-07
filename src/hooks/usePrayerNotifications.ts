@@ -4,6 +4,7 @@ import type { LocaleCode } from '../i18n/types';
 import {
   checkAndTriggerPrayerNotification,
   dismissPersistentNextPrayerNotification,
+  resolvePersistentPrayerMode,
   updatePersistentNextPrayerNotification,
 } from '../lib/notificationEngine';
 
@@ -14,13 +15,14 @@ export function usePrayerNotifications(settings: AppSettings, locale: LocaleCode
       return;
     }
 
-    if (!settings.persistentNextPrayerNotification) {
+    const persistentMode = resolvePersistentPrayerMode(settings);
+    if (persistentMode === 'off') {
       dismissPersistentNextPrayerNotification().catch(() => {});
     }
 
     const runTick = () => {
       checkAndTriggerPrayerNotification(settings, locale).catch(() => {});
-      if (settings.persistentNextPrayerNotification) {
+      if (persistentMode !== 'off') {
         updatePersistentNextPrayerNotification(settings, locale).catch(() => {});
       }
     };

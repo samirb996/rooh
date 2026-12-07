@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="600" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#091B15"/>
+      <stop offset="100%" stop-color="#113429"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="260" rx="22" fill="url(#bg)"/>
+  <rect x="1" y="1" width="598" height="258" rx="21" stroke="rgba(232,201,136,0.22)" stroke-width="1.5"/>
+  
+    <!-- Phone Top Chrome Bar -->
+    <rect x="44" y="34" width="512" height="192" rx="24" fill="#122C24" stroke="rgba(232,201,136,0.22)" stroke-width="1.5"/>
+    <rect x="64" y="56" width="472" height="62" rx="16" fill="#19392F"/>
+    <!-- Lock + URL -->
+    <circle cx="96" cy="87" r="10" fill="#0F5C47"/>
+    <path d="M92 87l3 3 5-6" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="120" y="92" fill="#F5F2EC" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600">rooh.samirb.com</text>
+    <!-- Highlighted 3-dots menu -->
+    <circle cx="500" cy="87" r="24" fill="rgba(52,211,153,0.18)" stroke="#34D399" stroke-width="2.5" filter="url(#glow)"/>
+    <circle cx="500" cy="78" r="3" fill="#34D399"/>
+    <circle cx="500" cy="87" r="3" fill="#34D399"/>
+    <circle cx="500" cy="96" r="3" fill="#34D399"/>
+    <!-- Pointer & Label -->
+    <path d="M500 120 v26" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+    <path d="M492 128 l8 -10 l8 10" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="330" y="152" width="206" height="44" rx="14" fill="#34D399"/>
+    <text x="433" y="179" text-anchor="middle" fill="#06241B" font-family="system-ui, sans-serif" font-size="17" font-weight="800">⋮  القائمة / Menu</text>
+    <!-- Subtle page lines -->
+    <rect x="84" y="146" width="180" height="14" rx="7" fill="rgba(255,255,255,0.08)"/>
+    <rect x="84" y="172" width="130" height="12" rx="6" fill="rgba(255,255,255,0.05)"/>
+  
+</svg>

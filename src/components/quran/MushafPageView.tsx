@@ -36,6 +36,18 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const ayahSpanRefs = useRef<Record<number, HTMLSpanElement | null>>({});
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    longPressStartRef.current = null;
+  };
+
+  useEffect(() => clearLongPress, [page]);
 
   const isLandscape = effectiveOrientation === 'landscape';
   const firstAyah = ayahs[0];
@@ -255,7 +267,38 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                           ref={(el) => {
                             ayahSpanRefs.current[ayah.n] = el;
                           }}
-                          onClick={() => onSelectAyah(ayah)}
+                          onPointerDown={(e) => {
+                            if (e.pointerType === 'mouse' && e.button !== 0) return;
+                            clearLongPress();
+                            longPressStartRef.current = { x: e.clientX, y: e.clientY };
+                            longPressTimerRef.current = window.setTimeout(() => {
+                              longPressTimerRef.current = null;
+                              try {
+                                navigator.vibrate?.(12);
+                              } catch {
+                                // Ignore
+                              }
+                              onSelectAyah(ayah);
+                            }, 380);
+                          }}
+                          onPointerMove={(e) => {
+                            if (!longPressStartRef.current) return;
+                            const dist = Math.hypot(
+                              e.clientX - longPressStartRef.current.x,
+                              e.clientY - longPressStartRef.current.y
+                            );
+                            if (dist > 10) {
+                              clearLongPress();
+                            }
+                          }}
+                          onPointerUp={clearLongPress}
+                          onPointerCancel={clearLongPress}
+                          onPointerLeave={clearLongPress}
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            clearLongPress();
+                            onSelectAyah(ayah);
+                          }}
                           role="button"
                           tabIndex={0}
                           aria-label={`${localizedSurah} — ${t.quran.ayahLabel(String(ayah.nInSurah))}`}
@@ -265,8 +308,9 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                               onSelectAyah(ayah);
                             }
                           }}
-                          className="selectable-text cursor-pointer rounded-md px-0.5 transition-colors"
+                          className="select-none cursor-pointer rounded-md px-0.5 transition-colors"
                           style={{
+                            WebkitTouchCallout: 'none',
                             backgroundColor: isPlaying
                               ? 'var(--accent-soft)'
                               : isSelected

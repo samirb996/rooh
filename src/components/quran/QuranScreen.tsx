@@ -675,18 +675,20 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
               </div>
             )}
 
-            {/* Compact Floating Selected-Ayah Action Sheet */}
-            {selectedAyah && settings.quranViewMode === 'page' && (
-              <div
-                className={`absolute inset-x-3 z-30 mx-auto max-w-md rounded-2xl border px-2.5 py-1.5 shadow-xl backdrop-blur-md ${
-                  effectiveControlsVisible && !isExpandedAudioOpen ? 'bottom-[56px]' : 'bottom-3'
-                }`}
-                style={{
-                  backgroundColor: 'color-mix(in srgb, var(--bg-surface) 96%, transparent)',
-                  borderColor: 'var(--border-strong)',
-                }}
-              >
-                <div className="mb-1 flex items-center justify-between gap-2">
+            {/* Compact Floating Selected-Ayah Action Sheet moved below canvas so it NEVER covers ayahs */}
+          </div>
+
+          {/* Docked Non-Overlapping Selected-Ayah Action Bar (Shrinks canvas cleanly — NEVER covers any ayah) */}
+          {selectedAyah && settings.quranViewMode === 'page' && (
+            <div
+              className="pb-safe shrink-0 border-t px-2.5 py-2 shadow-lg"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-strong)',
+              }}
+            >
+              <div className="mx-auto max-w-md">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <span
                       className="truncate text-[11px] font-bold"
@@ -851,11 +853,11 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
                   </div>
                 )}
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
-          {/* Floating Translucent Bottom Reader Bar (Hidden when Expanded Audio Bar is active so no duplicate bars appear) */}
-          {effectiveControlsVisible && !isExpandedAudioOpen && (
+          {/* Floating Translucent Bottom Reader Bar (Hidden when Expanded Audio Bar or Selected Ayah Bar is active) */}
+          {effectiveControlsVisible && !isExpandedAudioOpen && !selectedAyah && (
             <div
               className="absolute inset-x-0 bottom-0 z-20 flex h-[50px] items-center justify-between gap-1 border-t px-2 backdrop-blur-md"
               style={{
@@ -984,9 +986,27 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
         </div>
       )}
 
-      {/* Optional On-Demand Minimizable Audio Player */}
+      {/* Optional On-Demand Minimizable Audio Player with Next-Ayah Lookahead Preloading */}
       <AudioPlayerBar
         activeAyah={playingAyah}
+        nextAyah={(() => {
+          if (!playingAyah) return null;
+          const nextGlobal = playingAyah.n + 1;
+          if (nextGlobal > 6236) return null;
+          for (const s of surahs) {
+            const match = s.ayahs.find((a) => a.n === nextGlobal);
+            if (match) {
+              return {
+                ...match,
+                surahNumber: s.number,
+                surahName: s.name,
+                surahEnglishName: s.englishName,
+                revelationType: s.revelationType,
+              };
+            }
+          }
+          return null;
+        })()}
         currentSurah={activeSurahForAudio}
         reciterId={settings.reciterId}
         isMinimized={isAudioMinimized}

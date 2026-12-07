@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MainTab } from './types/domain';
 import { AppSettingsProvider, useAppSettings } from './hooks/useAppSettings';
 import { usePrayerNotifications } from './hooks/usePrayerNotifications';
+import { usePWAInstall } from './hooks/usePWAInstall';
 import { useSeoManager } from './hooks/useSeoManager';
+import {
+  getNotificationPermissionState,
+  requestAppNotificationPermission,
+  updatePersistentNextPrayerNotification,
+} from './lib/notificationEngine';
 import { applyAppUpdateReload, subscribePwaUpdate } from './lib/pwaUpdater';
 import { resolveLocalizedLocation } from './i18n';
 import {
@@ -26,8 +32,11 @@ function readInitialRoute() {
   return parseSeoRoute(window.location.pathname, window.location.search);
 }
 
+const NOTIF_ONBOARD_KEY = 'rooh_notif_onboard_prompted_v1';
+
 function AppContent() {
-  const { settings, locale, t } = useAppSettings();
+  const { settings, locale, t, updateSettings } = useAppSettings();
+  const { isStandalone } = usePWAInstall();
   const initialRoute = useMemo(() => readInitialRoute(), []);
 
   const [activeTab, setActiveTab] = useState<MainTab>(initialRoute.tab);
@@ -63,6 +72,7 @@ function AppContent() {
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [exitFallbackHint, setExitFallbackHint] = useState(false);
   const [updateBannerVisible, setUpdateBannerVisible] = useState(false);
+  const [showNotifPrompt, setShowNotifPrompt] = useState(false);
 
   useEffect(() => {
     return subscribePwaUpdate((st) => {
@@ -71,6 +81,56 @@ function AppContent() {
       }
     });
   }, []);
+
+  // Right after installing & launching as a standalone/fullscreen app, prompt once for Notification permission
+  useEffect(() => {
+    if (!isStandalone) return;
+    if (getNotificationPermissionState() !== 'default') return;
+    try {
+      if (window.localStorage.getItem(NOTIF_ONBOARD_KEY) === '1') return;
+    } catch {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setShowNotifPrompt(true);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [isStandalone]);
+
+  const handleDismissNotifPrompt = useCallback(() => {
+    setShowNotifPrompt(false);
+    try {
+      window.localStorage.setItem(NOTIF_ONBOARD_KEY, '1');
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const handleAcceptNotifPrompt = useCallback(async () => {
+    setShowNotifPrompt(false);
+    try {
+      window.localStorage.setItem(NOTIF_ONBOARD_KEY, '1');
+    } catch {
+      // Ignore
+    }
+    const perm = await requestAppNotificationPermission();
+    if (perm === 'granted') {
+      const nextSettings = {
+        ...settings,
+        notificationsEnabled: true,
+        adhanNotificationsEnabled: true,
+        persistentNextPrayerNotification: true,
+        persistentNextPrayerMode: 'before_1h' as const,
+      };
+      await updateSettings({
+        notificationsEnabled: true,
+        adhanNotificationsEnabled: true,
+        persistentNextPrayerNotification: true,
+        persistentNextPrayerMode: 'before_1h',
+      });
+      await updatePersistentNextPrayerNotification(nextSettings, locale);
+    }
+  }, [settings, locale, updateSettings]);
 
   const navigateTab = useCallback(
     (next: MainTab) => {
@@ -341,6 +401,64 @@ function AppContent() {
             >
               ×
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Post-Install Notification Permission Prompt (1-Tap, Works on Android & iOS Safari PWA) */}
+      {showNotifPrompt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="notif-onboard-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={handleDismissNotifPrompt}
+        >
+          <div
+            className="w-full max-w-xs rounded-2xl border p-5 shadow-2xl"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-strong)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2
+              id="notif-onboard-title"
+              className="text-base font-bold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {locale === 'ar' ? 'تفعيل تنبيهات الصلاة والأذان' : 'Enable Prayer Notifications'}
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              {locale === 'ar'
+                ? 'اسمح بالإشعارات لتصلك تنبيهات مواقيت الصلاة وإشعار الصلاة القادمة قبل ساعة تلقائياً.'
+                : 'Allow notifications to receive prayer alerts and the automatic 1-hour upcoming prayer notice.'}
+            </p>
+            <div className="mt-4 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDismissNotifPrompt}
+                className="smooth-press flex-1 rounded-xl border px-3 py-2.5 text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {locale === 'ar' ? 'لاحقاً' : 'Later'}
+              </button>
+              <button
+                type="button"
+                onClick={handleAcceptNotifPrompt}
+                className="smooth-press flex-1 rounded-xl px-3 py-2.5 text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--accent-text)',
+                }}
+              >
+                {locale === 'ar' ? 'السماح الآن' : 'Allow Now'}
+              </button>
+            </div>
           </div>
         </div>
       )}

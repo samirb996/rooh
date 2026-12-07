@@ -87,21 +87,43 @@ export async function showAppNotification(
   }
 }
 
+export function resolvePersistentPrayerMode(
+  settings: Pick<AppSettings, 'persistentNextPrayerMode' | 'persistentNextPrayerNotification'>
+): 'off' | 'before_1h' | 'always' {
+  if (
+    settings.persistentNextPrayerMode === 'off' ||
+    settings.persistentNextPrayerMode === 'before_1h' ||
+    settings.persistentNextPrayerMode === 'always'
+  ) {
+    return settings.persistentNextPrayerMode;
+  }
+  return settings.persistentNextPrayerNotification ? 'before_1h' : 'off';
+}
+
 export async function updatePersistentNextPrayerNotification(
   settings: AppSettings,
   locale: LocaleCode
 ): Promise<void> {
+  const mode = resolvePersistentPrayerMode(settings);
   if (
     !settings.notificationsEnabled ||
-    !settings.persistentNextPrayerNotification ||
+    mode === 'off' ||
     getNotificationPermissionState() !== 'granted'
   ) {
+    await dismissPersistentNextPrayerNotification();
     return;
   }
 
   const now = new Date();
   const labels = locale === 'ar' ? PRAYER_NAMES_AR : PRAYER_NAMES_EN;
   const { today, next } = computeNextObligatoryPrayer(now, settings, labels);
+
+  // In 'before_1h' mode (default), only display when <= 60 minutes remain before the next prayer
+  if (mode === 'before_1h' && next.remainingMs > 60 * 60 * 1000) {
+    await dismissPersistentNextPrayerNotification();
+    return;
+  }
+
   const clockTime = formatPrayerClockTime(next.time, settings.location.timeZone, locale);
 
   // Build concise upcoming schedule snippet so notification stays accurate even while phone sleeps
@@ -112,10 +134,8 @@ export async function updatePersistentNextPrayerNotification(
     .map((id) => `${labels[id]} ${formatPrayerClockTime(today[id], settings.location.timeZone, locale)}`)
     .join(' · ');
 
-  const title =
-    locale === 'ar'
-      ? `الصلاة القادمة: ${next.label} · ${clockTime}`
-      : `Next Prayer: ${next.label} · ${clockTime}`;
+  // Ultra-concise title so Chrome never truncates it next to the domain name
+  const title = `${next.label} · ${clockTime}`;
   const body = upcomingSummary
     ? `${settings.location.cityName} · ${upcomingSummary}`
     : `${settings.location.cityName} · ${formatCountdownHMS(next.remainingMs)}`;

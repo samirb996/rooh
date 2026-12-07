@@ -33,6 +33,7 @@ import type {
   DataManifest,
   DayBoundaryMode,
   OrientationMode,
+  PersistentPrayerMode,
   ThemePreference,
 } from '../../types/domain';
 import { useAppSettings } from '../../hooks/useAppSettings';
@@ -49,6 +50,7 @@ import {
   dismissPersistentNextPrayerNotification,
   getNotificationPermissionState,
   requestAppNotificationPermission,
+  resolvePersistentPrayerMode,
   sendTestPrayerNotification,
   updatePersistentNextPrayerNotification,
   type NotificationPermissionState,
@@ -204,9 +206,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
     }
   };
 
-  const handleTogglePersistentNextPrayer = async (enable: boolean) => {
+  const handleChangePersistentMode = async (mode: PersistentPrayerMode) => {
     setNotifFeedback(null);
-    if (enable && notifPermission !== 'granted') {
+    if (mode !== 'off' && notifPermission !== 'granted') {
       const perm = await requestAppNotificationPermission();
       setNotifPermission(perm);
       if (perm !== 'granted') {
@@ -217,20 +219,32 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
         );
         return;
       }
-      await updateSettings({ notificationsEnabled: true, persistentNextPrayerNotification: true });
-      await updatePersistentNextPrayerNotification(
-        { ...settings, notificationsEnabled: true, persistentNextPrayerNotification: true },
-        locale
-      );
+      const nextSettings = {
+        ...settings,
+        notificationsEnabled: true,
+        persistentNextPrayerNotification: true,
+        persistentNextPrayerMode: mode,
+      };
+      await updateSettings({
+        notificationsEnabled: true,
+        persistentNextPrayerNotification: true,
+        persistentNextPrayerMode: mode,
+      });
+      await updatePersistentNextPrayerNotification(nextSettings, locale);
       return;
     }
 
-    await updateSettings({ persistentNextPrayerNotification: enable });
-    if (enable) {
-      await updatePersistentNextPrayerNotification(
-        { ...settings, persistentNextPrayerNotification: true },
-        locale
-      );
+    const nextSettings = {
+      ...settings,
+      persistentNextPrayerNotification: mode !== 'off',
+      persistentNextPrayerMode: mode,
+    };
+    await updateSettings({
+      persistentNextPrayerNotification: mode !== 'off',
+      persistentNextPrayerMode: mode,
+    });
+    if (mode !== 'off') {
+      await updatePersistentNextPrayerNotification(nextSettings, locale);
     } else {
       await dismissPersistentNextPrayerNotification();
     }
@@ -959,34 +973,51 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
             </div>
           </div>
 
-          {/* Persistent Next Prayer Notification in Phone Shade */}
+          {/* Persistent Next Prayer Notification Mode (Off / 1h Before [Default] / Always) */}
           <div
-            className="flex items-center justify-between gap-3 border-t pt-2.5"
+            className="space-y-1.5 border-t pt-2.5"
             style={{ borderColor: 'var(--border-subtle)' }}
           >
-            <div className="min-w-0">
+            <div>
               <p className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
                 {locale === 'ar'
-                  ? 'إشعار الصلاة القادمة في شريط الهاتف'
+                  ? 'الإشعار الدائم للصلاة القادمة'
                   : 'Persistent Next-Prayer Notification'}
               </p>
               <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                 {locale === 'ar'
-                  ? 'يبقي وقت الصلاة التالية والعد التنازلي ظاهراً في لوحة الإشعارات'
-                  : 'Keeps next prayer time & countdown visible in notification shade'}
+                  ? 'يظهر قبل الصلاة بساعة تلقائياً أو دائماً أو يتم إيقافه'
+                  : 'Show automatically 1h before prayer (default), always, or off'}
               </p>
             </div>
-            <ToggleSwitch
-              checked={Boolean(
-                settings.persistentNextPrayerNotification && notifPermission === 'granted'
-              )}
-              onChange={handleTogglePersistentNextPrayer}
-              ariaLabel={
-                locale === 'ar'
-                  ? 'إشعار الصلاة القادمة في شريط الهاتف'
-                  : 'Persistent Next-Prayer Notification'
-              }
-            />
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { id: 'off', ar: 'إيقاف', en: 'Off' },
+                  { id: 'before_1h', ar: 'قبل ساعة (تلقائي)', en: '1h Before' },
+                  { id: 'always', ar: 'دائماً', en: 'Always' },
+                ] as const
+              ).map((opt) => {
+                const currentMode =
+                  notifPermission === 'granted' ? resolvePersistentPrayerMode(settings) : 'off';
+                const active = currentMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handleChangePersistentMode(opt.id)}
+                    className="smooth-press min-h-[34px] truncate rounded-xl border px-1.5 text-[11px] font-bold"
+                    style={{
+                      backgroundColor: active ? 'var(--accent)' : 'var(--bg-subtle)',
+                      borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                      color: active ? 'var(--accent-text)' : 'var(--text-primary)',
+                    }}
+                  >
+                    {locale === 'ar' ? opt.ar : opt.en}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Test Notification Button */}

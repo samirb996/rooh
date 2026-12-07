@@ -73,7 +73,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   prayerCalendarMode: 'hijri',
   notificationsEnabled: false,
   adhanNotificationsEnabled: true,
-  persistentNextPrayerNotification: false,
+  persistentNextPrayerNotification: true,
+  persistentNextPrayerMode: 'before_1h',
   prePrayerReminderMinutes: 0,
   location: {
     cityId: 'makkah',
