@@ -46,13 +46,15 @@ export function detectPlatformAndStandalone(input: {
 
   // Detect common social/messaging in-app WebViews where PWA installation is blocked until opened in Safari/Chrome
   const isInAppBrowser =
-    /fban|fbav|instagram|whatsapp|telegram|tiktok|snapchat|line\/|wv\)/.test(ua);
+    /fban|fbav|fb_iab|instagram|whatsapp|telegram|tiktok|musical_ly|bytedance|snapchat|twitter|linkedinapp|messenger|micromessenger|line\/|gsa\/|wv\)/.test(
+      ua
+    );
 
-  // True iOS Safari (excludes CriOS, FxiOS, EdgiOS, OPiOS, and in-app WebViews)
+  // True iOS Safari (excludes CriOS, FxiOS, EdgiOS, OPiOS, DuckDuckGo, and in-app WebViews)
   const isIOSSafari =
     isIOS &&
     /safari/.test(ua) &&
-    !/crios|fxios|edgios|opios/.test(ua) &&
+    !/crios|fxios|edgios|opios|duckduckgo/.test(ua) &&
     !isInAppBrowser;
 
   const isTwa = Boolean(input.referrer && input.referrer.startsWith('android-app://'));

@@ -30,6 +30,7 @@ interface AudioPlayerBarProps {
   currentSurah: QuranSurah | undefined;
   reciterId: string;
   isMinimized?: boolean;
+  hideMinimizedPill?: boolean;
   raiseFloatingPill?: boolean;
   onChangeMinimized?: (minimized: boolean) => void;
   onChangeReciter: (reciterId: string) => void;
@@ -44,6 +45,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   currentSurah,
   reciterId,
   isMinimized = false,
+  hideMinimizedPill = false,
   raiseFloatingPill = false,
   onChangeMinimized,
   onChangeReciter,
@@ -247,8 +249,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
         }}
       />
 
-      {/* Minimized Floating Mini-Pill: unobtrusive corner pill while audio keeps playing */}
-      {activeAyah && isMinimized && (
+      {/* Minimized Floating Mini-Pill: only shown when reader bottom bar isn't already showing the audio button */}
+      {activeAyah && isMinimized && !hideMinimizedPill && (
         <div
           className={`pointer-events-none absolute end-3 z-30 flex items-center transition-transform ${
             raiseFloatingPill ? 'bottom-36' : 'bottom-13'
@@ -301,22 +303,28 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           }}
         >
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-2">
-            {/* Tap Surah/Reciter title to open Reciter & Download Sheet */}
+            {/* Obvious 1-Tap Reciter Switcher & Ayah Info Pill */}
             <button
               type="button"
               onClick={() => setShowDrawer(true)}
-              className="min-w-0 flex-1 text-start"
+              className="smooth-press flex min-w-0 flex-1 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-start"
+              style={{
+                backgroundColor: 'var(--bg-subtle)',
+                borderColor: 'var(--border-subtle)',
+              }}
               aria-label={t.quran.audio.settingsAria}
             >
-              <div className="truncate text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
-                {localizedActiveSurah} · {t.quran.ayahLabel(formatNum(activeAyah.nInSurah))}
+              <Volume2 className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
+                  {reciterDisplayName}
+                </div>
+                <div className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  {localizedActiveSurah} · {formatNum(activeAyah.nInSurah)}
+                  {isFromOfflineCache ? ` · ${t.quran.audio.fromOfflineCache}` : ''}
+                </div>
               </div>
-              <div className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                {reciterDisplayName} ·{' '}
-                {isFromOfflineCache
-                  ? t.quran.audio.fromOfflineCache
-                  : t.quran.audio.liveStreamOnDemand}
-              </div>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
             </button>
 
             <div className="flex shrink-0 items-center gap-1">

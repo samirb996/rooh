@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Bookmark,
   BookOpen,
+  BookOpenText,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -48,6 +49,7 @@ import { AyahListView } from './AyahListView';
 import { QuranSearchModal } from './QuranSearchModal';
 import { KhatmahModal } from './KhatmahModal';
 import { ShareAyahModal } from './ShareAyahModal';
+import { TafsirModal } from './TafsirModal';
 import { AudioPlayerBar } from './AudioPlayerBar';
 import { QuranDisplaySheet } from './QuranDisplaySheet';
 
@@ -108,6 +110,7 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
   const [playingAyah, setPlayingAyah] = useState<EnrichedAyah | null>(null);
   const [isAudioMinimized, setIsAudioMinimized] = useState(false);
   const [shareAyah, setShareAyah] = useState<EnrichedAyah | null>(null);
+  const [tafsirAyah, setTafsirAyah] = useState<EnrichedAyah | null>(null);
   const [bookmarks, setBookmarks] = useState<QuranBookmark[]>([]);
   const [khatmah, setKhatmah] = useState<KhatmahPlan>(() => createDefaultKhatmah());
 
@@ -675,18 +678,18 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
             {/* Compact Floating Selected-Ayah Action Sheet */}
             {selectedAyah && settings.quranViewMode === 'page' && (
               <div
-                className={`absolute inset-x-3 z-30 mx-auto max-w-lg rounded-2xl border px-3 py-2 shadow-xl ${
-                  effectiveControlsVisible ? 'bottom-[58px]' : 'bottom-4'
+                className={`absolute inset-x-3 z-30 mx-auto max-w-md rounded-2xl border px-2.5 py-1.5 shadow-xl backdrop-blur-md ${
+                  effectiveControlsVisible && !isExpandedAudioOpen ? 'bottom-[56px]' : 'bottom-3'
                 }`}
                 style={{
-                  backgroundColor: 'var(--bg-surface)',
+                  backgroundColor: 'color-mix(in srgb, var(--bg-surface) 96%, transparent)',
                   borderColor: 'var(--border-strong)',
                 }}
               >
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-1.5">
                     <span
-                      className="truncate text-xs font-bold"
+                      className="truncate text-[11px] font-bold"
                       style={{ color: 'var(--text-primary)' }}
                     >
                       {formatSurahName(
@@ -694,14 +697,15 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
                         selectedAyah.surahEnglishName,
                         locale
                       )}{' '}
-                      · {t.quran.ayahLabel(formatNum(selectedAyah.nInSurah))}
+                      · {formatNum(selectedAyah.nInSurah)}
                     </span>
 
                     {!bookmarkedAyahNumbers.has(selectedAyah.n) && (
                       <button
                         type="button"
                         onClick={() => setShowNoteInput((prev) => !prev)}
-                        className="smooth-press flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-semibold"
+                        aria-label={t.quran.ayahActions.noteToggleBtn}
+                        className="smooth-press flex h-6 w-6 items-center justify-center rounded-md"
                         style={{
                           backgroundColor: showNoteInput
                             ? 'var(--accent-soft)'
@@ -709,10 +713,7 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
                           color: 'var(--accent)',
                         }}
                       >
-                        <MessageSquarePlus className="h-3 w-3 shrink-0" />
-                        <span className="whitespace-nowrap">
-                          {t.quran.ayahActions.noteToggleBtn}
-                        </span>
+                        <MessageSquarePlus className="h-3.5 w-3.5" />
                       </button>
                     )}
                   </div>
@@ -724,14 +725,14 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
                       setShowNoteInput(false);
                     }}
                     aria-label={t.quran.ayahActions.closeAria}
-                    className="smooth-press flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+                    className="smooth-press flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
                     style={{ color: 'var(--text-muted)' }}
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-5 gap-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -740,7 +741,8 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
                       setSelectedAyah(null);
                       setShowNoteInput(false);
                     }}
-                    className="smooth-press flex min-h-[40px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[11px] font-medium"
+                    aria-label={t.quran.ayahActions.recite}
+                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
                     style={{
                       backgroundColor: 'var(--bg-subtle)',
                       borderColor: 'var(--border-subtle)',
@@ -752,8 +754,30 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
 
                   <button
                     type="button"
+                    onClick={() => {
+                      setTafsirAyah(selectedAyah);
+                      setSelectedAyah(null);
+                      setShowNoteInput(false);
+                    }}
+                    aria-label={locale === 'ar' ? 'تفسير' : 'Tafsir'}
+                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'var(--accent)',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    <BookOpenText className="h-3.5 w-3.5" />
+                    <span className="max-w-full truncate">
+                      {locale === 'ar' ? 'تفسير' : 'Tafsir'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => handleToggleBookmark(selectedAyah, bookmarkNoteDraft)}
-                    className="smooth-press flex min-h-[40px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[11px] font-medium"
+                    aria-label={t.quran.ayahActions.saveBookmark}
+                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
                     style={{
                       backgroundColor: 'var(--bg-subtle)',
                       borderColor: 'var(--border-subtle)',
@@ -777,7 +801,8 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
                       handleCopyAyah(selectedAyah);
                       setSelectedAyah(null);
                     }}
-                    className="smooth-press flex min-h-[40px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[11px] font-medium"
+                    aria-label={t.quran.ayahActions.copy}
+                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
                     style={{
                       backgroundColor: 'var(--bg-subtle)',
                       borderColor: 'var(--border-subtle)',
@@ -793,7 +818,8 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
                       setShareAyah(selectedAyah);
                       setSelectedAyah(null);
                     }}
-                    className="smooth-press flex min-h-[40px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[11px] font-medium"
+                    aria-label={t.quran.ayahActions.shareImage}
+                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
                     style={{
                       backgroundColor: 'var(--bg-subtle)',
                       borderColor: 'var(--border-subtle)',
@@ -964,6 +990,7 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
         currentSurah={activeSurahForAudio}
         reciterId={settings.reciterId}
         isMinimized={isAudioMinimized}
+        hideMinimizedPill={screenMode === 'reader' && effectiveControlsVisible}
         raiseFloatingPill={hasSelectedAyahOverlay || (screenMode === 'reader' && effectiveControlsVisible)}
         onChangeMinimized={setIsAudioMinimized}
         onChangeReciter={(reciterId) => updateSettings({ reciterId })}
@@ -1008,6 +1035,32 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
       />
 
       <ShareAyahModal ayah={shareAyah} onClose={() => setShareAyah(null)} />
+
+      <TafsirModal
+        ayah={tafsirAyah}
+        onClose={() => setTafsirAyah(null)}
+        onStepAyah={(delta) => {
+          if (!tafsirAyah) return;
+          const targetGlobal = tafsirAyah.n + delta;
+          if (targetGlobal < 1 || targetGlobal > 6236) return;
+          for (const surah of surahs) {
+            const match = surah.ayahs.find((a) => a.n === targetGlobal);
+            if (match) {
+              setTafsirAyah({
+                ...match,
+                surahNumber: surah.number,
+                surahName: surah.name,
+                surahEnglishName: surah.englishName,
+                revelationType: surah.revelationType,
+              });
+              if (match.page !== currentPage) {
+                navigateToPage(match.page, match.n, false);
+              }
+              return;
+            }
+          }
+        }}
+      />
     </div>
   );
 };

@@ -22,9 +22,9 @@
 
 | Module | What's Inside |
 | :--- | :--- |
-| **Holy Quran (604 Pages)** | Full Uthmani script, 3-tab index (Surahs by Juz, all 240 Hizb quarters with openings, Favorites), distraction-free landscape mode, minimizable multi-reciter audio, bookmarks with notes, Khatmah planner, and Ayah image sharing. |
-| **Prayer, Adhan & Qibla** | 6 bundled offline Adhan voices (Makkah, Madinah, Al-Aqsa, Alafasy Fajr, Qatami, Makkah Takbir), per-prayer sound/silent rules, Web/SW prayer notifications + persistent next-prayer shade alert, Umm al-Qura dual calendar, `.ics` export, and live + solar Qibla compass. |
-| **Adhkar & Tasbih** | Complete Hisn al-Muslim categories with daily progress log, plus a physics-driven Misbaha bead strand supporting forward counting and reverse push-back decrementing. |
+| **Holy Quran (604 Pages)** | Full Uthmani script, 3-tab index (Surahs by Juz, all 240 Hizb quarters with openings, Favorites), **on-demand offline Tafsir Al-Muyassar** (`public/data/tafsir-muyassar.json`), distraction-free landscape mode, unified multi-reciter audio dock, bookmarks with notes, Khatmah planner, and Ayah image sharing. |
+| **Prayer, Adhan & Qibla** | 6 bundled offline Adhan voices (Makkah, Madinah, Al-Aqsa, Alafasy Fajr, Qatami, Makkah Takbir), per-prayer sound/silent rules, Web/SW prayer notifications with monochrome Android status badge + persistent next-prayer shade card, Umm al-Qura dual calendar, `.ics` export, and live + solar Qibla compass. |
+| **Adhkar & Tasbih** | Complete Hisn al-Muslim in a focused **1-dhikr-per-page** card flow with daily progress log, plus a physics-driven Misbaha bead strand with persistent progress, custom targets, forward/reverse counting, and full reset. |
 | **Offline PWA & SEO** | Pure static Cloudflare Workers Assets (zero backend calls), IndexedDB persistence with JSON backup/restore, 5 themes (`System`, `Cream`, `Emerald`, `Dark`, `AMOLED`), Arabic/English i18n, and dynamic Schema.org + sitemap generation. |
 
 ---
@@ -102,6 +102,13 @@ Rouh is built with gratitude on top of these open-source libraries and resources
 - **[Lucide React](https://lucide.dev/)** — Crisp open-source SVG iconography
 - **[Motion](https://motion.dev/)** — Smooth UI transitions
 - **[Fontsource (`@fontsource/amiri-quran`, `@fontsource/ibm-plex-sans-arabic`)](https://fontsource.org/)** — Self-hosted offline Arabic & Quranic typography
+- **Tafsir Al-Muyassar (`public/data/tafsir-muyassar.json`)** — Authentic concise Arabic Tafsir (King Fahd Glorious Quran Printing Complex, exported statically via [AlQuran.cloud](https://alquran.cloud/)) lazy-loaded on demand and cached offline via Workbox `CacheFirst` (zero server/AI cost)
+
+---
+
+## Reporting Bugs & Feedback
+
+Found an issue or have a suggestion? Open a structured **[Bug Report on GitHub Issues](https://github.com/samirb996/rooh/issues/new?template=bug_report.md)** (you can drag-and-drop screenshots directly into the form) — also accessible inside the app under **Settings → Open Source Project**.
 
 ---
 

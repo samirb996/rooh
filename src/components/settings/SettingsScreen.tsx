@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Bell,
   BellRing,
+  Bug,
   Clock,
   Code2,
   Database,
@@ -43,6 +44,7 @@ import {
 import { exportFullBackup, restoreFullBackupFromJson } from '../../db/backup';
 import { clearAllAudioCache, inspectAudioCacheStats } from '../../lib/audioCache';
 import { formatLocalDateKey } from '../../lib/dateUtils';
+import { applyAppUpdateReload, checkForAppUpdateNow } from '../../lib/pwaUpdater';
 import {
   dismissPersistentNextPrayerNotification,
   getNotificationPermissionState,
@@ -131,6 +133,36 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
     getNotificationPermissionState()
   );
   const [notifFeedback, setNotifFeedback] = useState<string | null>(null);
+  const [updateCheckStatus, setUpdateCheckStatus] = useState<string | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+
+  const handleManualUpdateCheck = async () => {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    setUpdateCheckStatus(null);
+    const res = await checkForAppUpdateNow(true);
+    setCheckingUpdate(false);
+    if (res === 'updated') {
+      setUpdateCheckStatus(
+        locale === 'ar'
+          ? 'تم العثور على تحديث جديد! اضغط لتطبيقه الآن.'
+          : 'New update found! Reloading...'
+      );
+      window.setTimeout(() => applyAppUpdateReload(), 900);
+    } else if (res === 'offline') {
+      setUpdateCheckStatus(
+        locale === 'ar'
+          ? 'أنت غير متصل بالإنترنت حالياً.'
+          : 'You are currently offline.'
+      );
+    } else {
+      setUpdateCheckStatus(
+        locale === 'ar'
+          ? 'أنت تستخدم أحدث إصدار من «رووح» (التحقق التلقائي كل 24 ساعة).'
+          : 'You are on the latest version (auto-checks every 24h when online).'
+      );
+    }
+  };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -723,6 +755,39 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
             />
           </div>
 
+          {/* 24-Hour Auto-Update & Manual Check Button */}
+          <button
+            type="button"
+            disabled={checkingUpdate}
+            onClick={handleManualUpdateCheck}
+            className="smooth-press flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold disabled:opacity-60"
+            style={{
+              backgroundColor: 'var(--bg-subtle)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <RotateCw
+              className={`h-3.5 w-3.5 shrink-0 ${checkingUpdate ? 'animate-spin' : ''}`}
+              style={{ color: 'var(--accent)' }}
+            />
+            <span>
+              {checkingUpdate
+                ? locale === 'ar'
+                  ? 'جارٍ التحقق من التحديثات...'
+                  : 'Checking for updates...'
+                : locale === 'ar'
+                  ? 'التحقق من وجود تحديث (تلقائي كل 24 ساعة)'
+                  : 'Check for Updates (Auto every 24h)'}
+            </span>
+          </button>
+
+          {updateCheckStatus && (
+            <p className="text-center text-[11px] font-medium" style={{ color: 'var(--accent)' }}>
+              {updateCheckStatus}
+            </p>
+          )}
+
           {/* Single-Line Compact Storage Metadata + Optional Clear Audio */}
           <div
             className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-[11px]"
@@ -1013,6 +1078,28 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
               github.com/samirb996/rooh
             </span>
             <ExternalLink className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+          </a>
+
+          <a
+            href="https://github.com/samirb996/rooh/issues/new?template=bug_report.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="smooth-press flex min-h-[40px] w-full items-center justify-between rounded-xl border px-3 text-xs font-bold"
+            style={{
+              backgroundColor: 'var(--bg-subtle)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <span className="flex items-center gap-2 truncate">
+              <Bug className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+              <span className="truncate">
+                {locale === 'ar'
+                  ? 'الإبلاغ عن مشكلة أو اقتراح (مع إرفاق صورة)'
+                  : 'Report a Bug or Feedback (with Screenshot)'}
+              </span>
+            </span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
           </a>
         </section>
 

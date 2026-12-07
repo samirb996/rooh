@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Plus,
   RotateCcw,
+  SlidersHorizontal,
   Smartphone,
   Trash2,
   Volume2,
@@ -35,6 +37,37 @@ import {
 } from '../../lib/tasbihPhysics';
 
 const CYCLE_TARGETS = [33, 99, 100, 0] as const;
+const TASBIH_SESSION_STORAGE_KEY = 'rooh_tasbih_session_v1';
+
+interface SavedTasbihSession {
+  selectedPhraseId: string;
+  cycleTarget: number;
+  cycleCount: number;
+  completedCyclesInSession: number;
+  byPhrase?: Record<string, { cycleCount: number; cycleTarget: number; completedCycles: number }>;
+}
+
+function loadSavedTasbihSession(): SavedTasbihSession | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(TASBIH_SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedTasbihSession>;
+    if (!parsed || typeof parsed.selectedPhraseId !== 'string') return null;
+    return {
+      selectedPhraseId: parsed.selectedPhraseId,
+      cycleTarget: typeof parsed.cycleTarget === 'number' ? parsed.cycleTarget : 100,
+      cycleCount: typeof parsed.cycleCount === 'number' ? Math.max(0, parsed.cycleCount) : 0,
+      completedCyclesInSession:
+        typeof parsed.completedCyclesInSession === 'number'
+          ? Math.max(0, parsed.completedCyclesInSession)
+          : 0,
+      byPhrase: parsed.byPhrase && typeof parsed.byPhrase === 'object' ? parsed.byPhrase : {},
+    };
+  } catch {
+    return null;
+  }
+}
 
 const BEAD_STYLES: Array<{
   id: TasbihBeadStyle;
@@ -76,11 +109,21 @@ const BEAD_STYLES: Array<{
 export const TasbihScreen: React.FC = () => {
   const { settings, locale, isRtl, t, formatNum, updateSettings, dbRevision } = useAppSettings();
 
+  const initialSession = useMemo(() => loadSavedTasbihSession(), []);
+
   const [phrases, setPhrases] = useState<TasbihPhrase[]>(PRESET_TASBIH_PHRASES);
-  const [selectedPhraseId, setSelectedPhraseId] = useState<string>(PRESET_TASBIH_PHRASES[0].id);
-  const [cycleTarget, setCycleTarget] = useState<number>(100);
-  const [cycleCount, setCycleCount] = useState<number>(0);
-  const [completedCyclesInSession, setCompletedCyclesInSession] = useState<number>(0);
+  const [selectedPhraseId, setSelectedPhraseId] = useState<string>(
+    initialSession?.selectedPhraseId ?? PRESET_TASBIH_PHRASES[0].id
+  );
+  const [cycleTarget, setCycleTarget] = useState<number>(initialSession?.cycleTarget ?? 100);
+  const [cycleCount, setCycleCount] = useState<number>(initialSession?.cycleCount ?? 0);
+  const [completedCyclesInSession, setCompletedCyclesInSession] = useState<number>(
+    initialSession?.completedCyclesInSession ?? 0
+  );
+  const [phraseProgressMap, setPhraseProgressMap] = useState<
+    Record<string, { cycleCount: number; cycleTarget: number; completedCycles: number }>
+  >(initialSession?.byPhrase ?? {});
+  const [showResetAllConfirm, setShowResetAllConfirm] = useState(false);
   const [cycleAlert, setCycleAlert] = useState<string | null>(null);
 
   // Continuous Misbaha bead-strand state (`beadProgress` in [-1, 1], `beadBaseSerial` tracks individual beads)
@@ -91,6 +134,8 @@ export const TasbihScreen: React.FC = () => {
   const [dailyRecord, setDailyRecord] = useState<TasbihDailyRecord | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showBeadMenu, setShowBeadMenu] = useState(false);
+  const [showCustomTargetInput, setShowCustomTargetInput] = useState(false);
+  const [customTargetDraft, setCustomTargetDraft] = useState('40');
   const [customText, setCustomText] = useState('');
   const [customTarget, setCustomTarget] = useState<number>(33);
   const [formError, setFormError] = useState<string | null>(null);
@@ -183,11 +228,73 @@ export const TasbihScreen: React.FC = () => {
 
   const todayTotal = dailyRecord?.count ?? 0;
 
-  const handleSelectPhrase = (phrase: TasbihPhrase) => {
-    setSelectedPhraseId(phrase.id);
-    setCycleTarget(phrase.defaultTarget);
+  // Persist active Tasbih progress automatically so leaving/reopening never resets to zero
+  useEffect(() => {
+    try {
+      const nextMap = {
+        ...phraseProgressMap,
+        [selectedPhraseId]: {
+          cycleCount,
+          cycleTarget,
+          completedCycles: completedCyclesInSession,
+        },
+      };
+      const payload: SavedTasbihSession = {
+        selectedPhraseId,
+        cycleTarget,
+        cycleCount,
+        completedCyclesInSession,
+        byPhrase: nextMap,
+      };
+      window.localStorage.setItem(TASBIH_SESSION_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [selectedPhraseId, cycleTarget, cycleCount, completedCyclesInSession, phraseProgressMap]);
+
+  const handleResetAllTasbih = async () => {
+    setShowResetAllConfirm(false);
     setCycleCount(0);
     setCompletedCyclesInSession(0);
+    setPhraseProgressMap({});
+    setCycleAlert(null);
+    resetBeadStrand();
+
+    try {
+      window.localStorage.removeItem(TASBIH_SESSION_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+
+    const zeroedPhrases = phrases.map((p) => ({ ...p, totalCount: 0 }));
+    setPhrases(zeroedPhrases);
+    await Promise.all(zeroedPhrases.map((p) => saveTasbihPhrase(p).catch(() => {})));
+
+    const zeroedDaily: TasbihDailyRecord = {
+      dateKey: todayKey,
+      count: 0,
+      byPhrase: {},
+      updatedAt: new Date().toISOString(),
+    };
+    setDailyRecord(zeroedDaily);
+    await saveTasbihDaily(zeroedDaily).catch(() => {});
+  };
+
+  const handleSelectPhrase = (phrase: TasbihPhrase) => {
+    // Save current phrase progress before switching
+    setPhraseProgressMap((prev) => ({
+      ...prev,
+      [selectedPhraseId]: {
+        cycleCount,
+        cycleTarget,
+        completedCycles: completedCyclesInSession,
+      },
+    }));
+    const saved = phraseProgressMap[phrase.id];
+    setSelectedPhraseId(phrase.id);
+    setCycleTarget(saved?.cycleTarget ?? phrase.defaultTarget);
+    setCycleCount(saved?.cycleCount ?? 0);
+    setCompletedCyclesInSession(saved?.completedCycles ?? 0);
     setCycleAlert(null);
     resetBeadStrand();
   };
@@ -587,10 +694,22 @@ export const TasbihScreen: React.FC = () => {
               resetBeadStrand();
             }}
             aria-label={t.tasbih.resetCycleAria}
+            title={t.tasbih.resetCycleAria}
             className="smooth-press flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl"
             style={{ color: 'var(--text-secondary)' }}
           >
             <RotateCcw className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowResetAllConfirm(true)}
+            aria-label={locale === 'ar' ? 'تصفير قسم التسبيح بالكامل' : 'Reset all Tasbih counts'}
+            title={locale === 'ar' ? 'تصفير قسم التسبيح بالكامل' : 'Reset all Tasbih counts'}
+            className="smooth-press flex min-h-[40px] min-w-[38px] items-center justify-center rounded-xl"
+            style={{ color: 'var(--danger)' }}
+          >
+            <Trash2 className="h-4 w-4" />
           </button>
 
           <button
@@ -710,9 +829,9 @@ export const TasbihScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* 2. Target Cycle Selector + Large Tabular Counter & Rounds */}
+        {/* 2. Target Cycle Selector + Custom Target + Large Tabular Counter & Rounds */}
         <div className="space-y-2.5 px-1">
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-5 gap-1.5">
             {CYCLE_TARGETS.map((target) => {
               const active = cycleTarget === target;
               return (
@@ -722,9 +841,10 @@ export const TasbihScreen: React.FC = () => {
                   onClick={() => {
                     setCycleTarget(target);
                     setCycleCount(0);
+                    setShowCustomTargetInput(false);
                     resetBeadStrand();
                   }}
-                  className="smooth-press min-h-[36px] whitespace-nowrap rounded-xl border px-1 text-xs font-semibold"
+                  className="smooth-press min-h-[36px] truncate whitespace-nowrap rounded-xl border px-1 text-[11px] font-semibold"
                   style={{
                     backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-surface)',
                     borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
@@ -735,7 +855,93 @@ export const TasbihScreen: React.FC = () => {
                 </button>
               );
             })}
+
+            {(() => {
+              const isCustomActive = !CYCLE_TARGETS.includes(
+                cycleTarget as (typeof CYCLE_TARGETS)[number]
+              );
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isCustomActive) setCustomTargetDraft(String(cycleTarget));
+                    setShowCustomTargetInput((prev) => !prev);
+                  }}
+                  aria-label={locale === 'ar' ? 'هدف مخصص' : 'Custom target'}
+                  title={locale === 'ar' ? 'هدف مخصص' : 'Custom target'}
+                  className="smooth-press flex min-h-[36px] items-center justify-center truncate whitespace-nowrap rounded-xl border px-1 text-[11px] font-semibold"
+                  style={{
+                    backgroundColor:
+                      isCustomActive || showCustomTargetInput
+                        ? 'var(--accent-soft)'
+                        : 'var(--bg-surface)',
+                    borderColor:
+                      isCustomActive || showCustomTargetInput
+                        ? 'var(--accent)'
+                        : 'var(--border-subtle)',
+                    color:
+                      isCustomActive || showCustomTargetInput
+                        ? 'var(--accent)'
+                        : 'var(--text-secondary)',
+                  }}
+                >
+                  {isCustomActive ? (
+                    <span className="tabular-nums">{formatNum(cycleTarget)}</span>
+                  ) : (
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              );
+            })()}
           </div>
+
+          {showCustomTargetInput && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const parsed = Number(customTargetDraft.trim());
+                if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 99999) {
+                  setCycleTarget(Math.floor(parsed));
+                  setCycleCount(0);
+                  setShowCustomTargetInput(false);
+                  resetBeadStrand();
+                }
+              }}
+              className="flex items-center gap-2 rounded-xl border p-2"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--accent)',
+              }}
+            >
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={99999}
+                value={customTargetDraft}
+                onChange={(e) => setCustomTargetDraft(e.target.value)}
+                placeholder={locale === 'ar' ? 'أدخل العدد (مثال: 40)' : 'Enter target (e.g. 40)'}
+                aria-label={locale === 'ar' ? 'رقم الهدف المخصص' : 'Custom target number'}
+                className="min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 text-sm font-bold"
+                style={{
+                  backgroundColor: 'var(--bg-canvas)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+              <button
+                type="submit"
+                aria-label={locale === 'ar' ? 'تطبيق' : 'Apply'}
+                className="smooth-press flex min-h-[36px] min-w-[40px] shrink-0 items-center justify-center rounded-lg px-2.5"
+                style={{
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--accent-text)',
+                }}
+              >
+                <Check className="h-4 w-4" />
+              </button>
+            </form>
+          )}
 
           <div className="flex items-end justify-between gap-2 pt-1">
             <div>
@@ -1150,6 +1356,59 @@ export const TasbihScreen: React.FC = () => {
               {t.tasbih.addModal.saveBtn}
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Full Tasbih Section Reset Confirmation Modal */}
+      {showResetAllConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setShowResetAllConfirm(false)}
+        >
+          <div
+            className="w-full max-w-xs rounded-2xl border p-5 shadow-2xl"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-strong)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
+              {locale === 'ar' ? 'تصفير قسم التسبيح بالكامل؟' : 'Reset All Tasbih Counts?'}
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              {locale === 'ar'
+                ? 'سيتم تصفير العداد الحالي، عداد اليوم، والعداد التراكمي لجميع الأذكار.'
+                : 'This will reset the current counter, today’s count, and all-time totals for all phrases.'}
+            </p>
+            <div className="mt-4 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowResetAllConfirm(false)}
+                className="smooth-press flex-1 rounded-xl border px-3 py-2.5 text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {locale === 'ar' ? 'إلغاء' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={handleResetAllTasbih}
+                className="smooth-press flex-1 rounded-xl px-3 py-2.5 text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--danger)',
+                  color: '#FFFFFF',
+                }}
+              >
+                {locale === 'ar' ? 'تصفير الكل' : 'Reset All'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

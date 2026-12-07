@@ -5,6 +5,8 @@ import {
   Bed,
   CalendarDays,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   Home,
   Minus,
@@ -65,6 +67,7 @@ export const AdhkarScreen: React.FC = () => {
   const [dataset, setDataset] = useState<AdhkarDataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [activeDhikrIndex, setActiveDhikrIndex] = useState<number>(0);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
 
   const [dailyRecord, setDailyRecord] = useState<AdhkarDailyRecord | null>(null);
@@ -119,6 +122,15 @@ export const AdhkarScreen: React.FC = () => {
     () => categories.find((c) => c.id === selectedCategoryId),
     [categories, selectedCategoryId]
   );
+
+  // When selecting a category, start at the first incomplete dhikr (or 0 if all completed)
+  useEffect(() => {
+    if (!activeCategory) return;
+    const firstIncomplete = activeCategory.items.findIndex(
+      (it) => (dailyRecord?.counts[it.id] ?? 0) < it.count
+    );
+    setActiveDhikrIndex(firstIncomplete >= 0 ? firstIncomplete : 0);
+  }, [selectedCategoryId]);
 
   const getLocalizedCategoryCopy = useCallback(
     (cat: AdhkarCategory) => {
@@ -198,16 +210,13 @@ export const AdhkarScreen: React.FC = () => {
         return [updatedDaily, ...others].sort((a, b) => b.dateKey.localeCompare(a.dateKey));
       });
 
-      // Optional controlled auto-advance to next incomplete Dhikr
+      // Optional controlled auto-advance to next Dhikr page
       if (justFinishedItem && settings.autoAdvanceAdhkar) {
-        const nextItem = cat.items
-          .slice(itemIndex + 1)
-          .find((it) => (nextCounts[it.id] ?? 0) < it.count);
-        if (nextItem) {
+        const nextIdx = itemIndex + 1;
+        if (nextIdx < cat.items.length) {
           window.setTimeout(() => {
-            const el = itemRefs.current[nextItem.id];
-            el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 220);
+            setActiveDhikrIndex(nextIdx);
+          }, 260);
         }
       }
     },
@@ -323,62 +332,112 @@ export const AdhkarScreen: React.FC = () => {
           </label>
         </div>
 
-        {/* Dhikr Cards Scroll List */}
-        <div className="app-scroll flex-1 space-y-3 p-3">
-          {activeCategory.items.map((item, idx) => {
-            const doneCount = dailyRecord?.counts[item.id] ?? 0;
-            const remaining = Math.max(0, item.count - doneCount);
-            const isFinished = remaining === 0;
+        {/* Single-Dhikr Focused Page View */}
+        {(() => {
+          const safeIdx = Math.max(0, Math.min(activeCategory.items.length - 1, activeDhikrIndex));
+          const item = activeCategory.items[safeIdx];
+          if (!item) return null;
+          const doneCount = dailyRecord?.counts[item.id] ?? 0;
+          const remaining = Math.max(0, item.count - doneCount);
+          const isFinished = remaining === 0;
+          const isLast = safeIdx >= activeCategory.items.length - 1;
+          const PrevNavIcon = isRtl ? ChevronRight : ChevronLeft;
+          const NextNavIcon = isRtl ? ChevronLeft : ChevronRight;
+          const progressPct = Math.round(((safeIdx + 1) / activeCategory.items.length) * 100);
 
-            return (
-              <article
-                key={item.id}
-                ref={(el) => {
-                  itemRefs.current[item.id] = el;
-                }}
-                className="rounded-2xl border p-4 transition-opacity"
+          return (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              {/* Thin Progress Bar */}
+              <div className="h-1 w-full shrink-0" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+                <div
+                  className="h-full transition-all duration-300"
+                  style={{
+                    width: `${progressPct}%`,
+                    backgroundColor: 'var(--accent)',
+                  }}
+                />
+              </div>
+
+              {/* Scrollable Single Dhikr Card */}
+              <div className="app-scroll flex flex-1 flex-col p-3.5">
+                <article
+                  key={item.id}
+                  className="my-auto flex flex-col justify-between rounded-3xl border p-5 shadow-xs"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: isFinished ? 'var(--accent)' : 'var(--border-subtle)',
+                  }}
+                >
+                  <div className="mb-3 flex items-center justify-between text-[11px] font-semibold">
+                    <span
+                      className="tabular-nums rounded-full px-2.5 py-0.5"
+                      style={{
+                        backgroundColor: 'var(--bg-subtle)',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      {formatNum(safeIdx + 1)} / {formatNum(activeCategory.items.length)}
+                    </span>
+                    {isFinished && (
+                      <span
+                        className="flex items-center gap-1 rounded-full px-2.5 py-0.5"
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          color: 'var(--accent)',
+                        }}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>{t.adhkar.completedPraise}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Selectable Authentic Arabic Dhikr Text (Always RTL) */}
+                  <p
+                    dir="rtl"
+                    className="selectable-text whitespace-pre-line font-quran text-right"
+                    style={{
+                      fontSize: `${settings.adhkarFontSize}px`,
+                      lineHeight: 2.15,
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    {item.text}
+                  </p>
+
+                  {/* Authentic Source Metadata */}
+                  <p
+                    dir="rtl"
+                    className="mt-4 border-t pt-2.5 text-right text-xs leading-relaxed"
+                    style={{
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    {item.source}
+                  </p>
+                </article>
+              </div>
+
+              {/* Pinned Bottom Action & Prev/Next Page Controls */}
+              <div
+                className="shrink-0 space-y-2 border-t px-3.5 py-3"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
-                  borderColor: isFinished ? 'var(--accent)' : 'var(--border-subtle)',
-                  opacity: isFinished ? 0.78 : 1,
+                  borderColor: 'var(--border-subtle)',
                 }}
               >
-                {/* Selectable Authentic Arabic Dhikr Text (Always RTL) */}
-                <p
-                  dir="rtl"
-                  className="selectable-text whitespace-pre-line font-quran text-right"
-                  style={{
-                    fontSize: `${settings.adhkarFontSize}px`,
-                    lineHeight: 2.08,
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {item.text}
-                </p>
-
-                {/* Authentic Source Metadata */}
-                <p
-                  dir="rtl"
-                  className="mt-2.5 border-t pt-2 text-right text-xs leading-relaxed"
-                  style={{
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  {item.source}
-                </p>
-
-                {/* Large Ergonomic Decrementing Counter Button */}
+                {/* Large Ergonomic Tap-to-Count Button */}
                 <button
                   type="button"
                   disabled={isFinished}
-                  onClick={() => handleCountTap(activeCategory, idx)}
+                  onClick={() => handleCountTap(activeCategory, safeIdx)}
                   aria-label={
                     isFinished
                       ? t.adhkar.completedAria(item.count)
                       : t.adhkar.tapAria(remaining, item.count)
                   }
-                  className="smooth-press mt-3 flex min-h-[50px] w-full items-center justify-between rounded-xl px-4 text-sm font-bold"
+                  className="smooth-press flex min-h-[52px] w-full items-center justify-between rounded-2xl px-4 text-sm font-bold"
                   style={{
                     backgroundColor: isFinished ? 'var(--accent-soft)' : 'var(--accent)',
                     color: isFinished ? 'var(--accent)' : 'var(--accent-text)',
@@ -390,7 +449,7 @@ export const AdhkarScreen: React.FC = () => {
                       <span className="flex items-center gap-1 text-xs">
                         <CheckCircle2 className="h-4 w-4" />
                         <span dir="ltr">
-                          {item.count} / {item.count}
+                          {formatNum(item.count)} / {formatNum(item.count)}
                         </span>
                       </span>
                     ) : (
@@ -403,10 +462,61 @@ export const AdhkarScreen: React.FC = () => {
                     )}
                   </span>
                 </button>
-              </article>
-            );
-          })}
-        </div>
+
+                {/* Previous / Next Dhikr Page Stepper */}
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={safeIdx <= 0}
+                    onClick={() => setActiveDhikrIndex((prev) => Math.max(0, prev - 1))}
+                    className="smooth-press flex min-h-[42px] flex-1 items-center justify-center gap-1 rounded-xl border px-3 text-xs font-bold disabled:opacity-35"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    <PrevNavIcon className="h-4 w-4" />
+                    <span>{isRtl ? 'السابق' : 'Previous'}</span>
+                  </button>
+
+                  {isLast ? (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCategoryId(null)}
+                      className="smooth-press flex min-h-[42px] flex-1 items-center justify-center gap-1 rounded-xl px-3 text-xs font-bold"
+                      style={{
+                        backgroundColor: isFinished ? 'var(--accent)' : 'var(--bg-subtle)',
+                        color: isFinished ? 'var(--accent-text)' : 'var(--text-primary)',
+                      }}
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span>{isRtl ? 'إنهاء والعودة' : 'Done'}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveDhikrIndex((prev) =>
+                          Math.min(activeCategory.items.length - 1, prev + 1)
+                        )
+                      }
+                      className="smooth-press flex min-h-[42px] flex-1 items-center justify-center gap-1 rounded-xl border px-3 text-xs font-bold"
+                      style={{
+                        backgroundColor: isFinished ? 'var(--accent)' : 'var(--bg-subtle)',
+                        borderColor: isFinished ? 'var(--accent)' : 'var(--border-subtle)',
+                        color: isFinished ? 'var(--accent-text)' : 'var(--text-primary)',
+                      }}
+                    >
+                      <span>{isRtl ? 'الذكر التالي' : 'Next'}</span>
+                      <NextNavIcon className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
     );
   }

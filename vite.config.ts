@@ -22,6 +22,7 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'notification-badge.png',
           'og-image.png',
           'robots.txt',
           'sitemap.xml',
@@ -90,8 +91,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          // Precache all static assets including bundled Arabic fonts and verified Quran/Adhkar JSON datasets
+          // Precache static assets while keeping tafsir-muyassar.json lazy on-demand (zero startup cost)
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json}'],
+          globIgnores: ['data/tafsir-muyassar.json'],
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           cleanupOutdatedCaches: true,
           clientsClaim: true,
@@ -109,7 +111,7 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /\/data\/(quran-uthmani|adhkar)\.json$/i,
+              urlPattern: /\/data\/(quran-uthmani|adhkar|tafsir-muyassar)\.json$/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'rouh-offline-core-v1',

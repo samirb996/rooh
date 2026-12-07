@@ -101,24 +101,30 @@ export async function updatePersistentNextPrayerNotification(
 
   const now = new Date();
   const labels = locale === 'ar' ? PRAYER_NAMES_AR : PRAYER_NAMES_EN;
-  const { next } = computeNextObligatoryPrayer(now, settings, labels);
+  const { today, next } = computeNextObligatoryPrayer(now, settings, labels);
   const clockTime = formatPrayerClockTime(next.time, settings.location.timeZone, locale);
-  const remaining = formatCountdownHMS(next.remainingMs);
+
+  // Build concise upcoming schedule snippet so notification stays accurate even while phone sleeps
+  const order: PrayerId[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const upcomingSummary = order
+    .filter((id) => today[id].getTime() > now.getTime() && id !== next.id)
+    .slice(0, 2)
+    .map((id) => `${labels[id]} ${formatPrayerClockTime(today[id], settings.location.timeZone, locale)}`)
+    .join(' · ');
 
   const title =
     locale === 'ar'
       ? `الصلاة القادمة: ${next.label} · ${clockTime}`
       : `Next Prayer: ${next.label} · ${clockTime}`;
-  const body =
-    locale === 'ar'
-      ? `المتبقي: ${remaining} · ${settings.location.cityName}`
-      : `Remaining: ${remaining} · ${settings.location.cityName}`;
+  const body = upcomingSummary
+    ? `${settings.location.cityName} · ${upcomingSummary}`
+    : `${settings.location.cityName} · ${formatCountdownHMS(next.remainingMs)}`;
 
   await showAppNotification(title, {
     body,
     tag: PERSISTENT_TAG,
     icon: '/pwa-192x192.png',
-    badge: '/pwa-192x192.png',
+    badge: '/notification-badge.png',
     silent: true,
     requireInteraction: true,
     dir: locale === 'ar' ? 'rtl' : 'ltr',
@@ -205,7 +211,7 @@ export async function checkAndTriggerPrayerNotification(
         body,
         tag: `rooh-prayer-${id}-${dateKey}`,
         icon: '/pwa-192x192.png',
-        badge: '/pwa-192x192.png',
+        badge: '/notification-badge.png',
         requireInteraction: true,
         dir: locale === 'ar' ? 'rtl' : 'ltr',
         lang: locale,
@@ -248,7 +254,7 @@ export async function sendTestPrayerNotification(
     body,
     tag: 'rooh-test-notification',
     icon: '/pwa-192x192.png',
-    badge: '/pwa-192x192.png',
+    badge: '/notification-badge.png',
     dir: locale === 'ar' ? 'rtl' : 'ltr',
     lang: locale,
   });

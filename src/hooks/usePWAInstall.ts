@@ -6,10 +6,20 @@ export interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+const INSTALLED_STORAGE_KEY = 'rooh_pwa_installed_v1';
+
 // Module-level store so `beforeinstallprompt` (which fires once on page load in Android/Chromium)
 // is never missed when switching tabs or opening modals.
 let sharedDeferredPrompt: BeforeInstallPromptEvent | null = null;
-let sharedInstalledFlag = false;
+let sharedInstalledFlag =
+  typeof window !== 'undefined' &&
+  (() => {
+    try {
+      return window.localStorage.getItem(INSTALLED_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  })();
 const listeners = new Set<() => void>();
 
 function notifyListeners(): void {
@@ -20,14 +30,36 @@ if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e: Event) => {
     e.preventDefault();
     sharedDeferredPrompt = e as BeforeInstallPromptEvent;
+    // If browser offers install prompt again (e.g. user uninstalled), clear stale installed flag
+    sharedInstalledFlag = false;
+    try {
+      window.localStorage.removeItem(INSTALLED_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
     notifyListeners();
   });
 
   window.addEventListener('appinstalled', () => {
     sharedInstalledFlag = true;
     sharedDeferredPrompt = null;
+    try {
+      window.localStorage.setItem(INSTALLED_STORAGE_KEY, '1');
+    } catch {
+      // Ignore
+    }
     notifyListeners();
   });
+}
+
+function isDisplayModeInstalled(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    window.matchMedia('(display-mode: window-controls-overlay)').matches
+  );
 }
 
 function readCurrentPlatformInfo(): PlatformInstallInfo {
@@ -40,7 +72,7 @@ function readCurrentPlatformInfo(): PlatformInstallInfo {
       isInAppBrowser: false,
     };
   }
-  const displayModeStandalone = window.matchMedia('(display-mode: standalone)').matches;
+  const displayModeStandalone = isDisplayModeInstalled();
   const navigatorStandalone =
     (window.navigator as unknown as { standalone?: boolean }).standalone === true;
 
@@ -79,11 +111,16 @@ export function usePWAInstall() {
     syncAll();
     listeners.add(syncAll);
 
-    const mediaQuery = window.matchMedia('(display-mode: standalone)');
+    const mediaQueries = [
+      window.matchMedia('(display-mode: standalone)'),
+      window.matchMedia('(display-mode: fullscreen)'),
+    ];
     const onDisplayModeChange = () => syncAll();
-    if (typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', onDisplayModeChange);
-    }
+    mediaQueries.forEach((mq) => {
+      if (typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', onDisplayModeChange);
+      }
+    });
 
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
@@ -92,9 +129,11 @@ export function usePWAInstall() {
 
     return () => {
       listeners.delete(syncAll);
-      if (typeof mediaQuery.removeEventListener === 'function') {
-        mediaQuery.removeEventListener('change', onDisplayModeChange);
-      }
+      mediaQueries.forEach((mq) => {
+        if (typeof mq.removeEventListener === 'function') {
+          mq.removeEventListener('change', onDisplayModeChange);
+        }
+      });
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };

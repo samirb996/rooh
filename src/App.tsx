@@ -3,6 +3,7 @@ import type { MainTab } from './types/domain';
 import { AppSettingsProvider, useAppSettings } from './hooks/useAppSettings';
 import { usePrayerNotifications } from './hooks/usePrayerNotifications';
 import { useSeoManager } from './hooks/useSeoManager';
+import { applyAppUpdateReload, subscribePwaUpdate } from './lib/pwaUpdater';
 import { resolveLocalizedLocation } from './i18n';
 import {
   buildSeoPath,
@@ -57,8 +58,19 @@ function AppContent() {
   const [prayerOpenCityModal, setPrayerOpenCityModal] = useState<boolean>(false);
 
   const isPopStateSyncRef = useRef(false);
-  const allowExitRef = useRef(false);
+  const activeTabRef = useRef<MainTab>(activeTab);
+  activeTabRef.current = activeTab;
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [exitFallbackHint, setExitFallbackHint] = useState(false);
+  const [updateBannerVisible, setUpdateBannerVisible] = useState(false);
+
+  useEffect(() => {
+    return subscribePwaUpdate((st) => {
+      if (st.updateAvailable) {
+        setUpdateBannerVisible(true);
+      }
+    });
+  }, []);
 
   const navigateTab = useCallback(
     (next: MainTab) => {
@@ -84,7 +96,9 @@ function AppContent() {
     setPrayerOpenCityModal(false);
   }, []);
 
-  // Single-step Android/hardware Back button guard: show Exit Confirmation instead of stepping back through every tab
+  // 2-Step Native-Style Hardware Back Strategy:
+  // Step 1: From ANY inner tab/page (Quran, Adhkar, Tasbih, Prayer, Settings), Back returns directly to Home in 1 tap.
+  // Step 2: From Home, Back opens the Exit Confirmation (without re-pushing the guard), so a 2nd Back press exits cleanly.
   useEffect(() => {
     if (typeof window === 'undefined' || !window.history) return;
     try {
@@ -97,17 +111,52 @@ function AppContent() {
     }
 
     const onPopState = () => {
-      if (allowExitRef.current) return;
-      // Re-arm guard immediately and show exit confirmation modal
-      try {
-        window.history.pushState({ roohExitGuard: true }, '', window.location.href);
-      } catch {
-        // Ignore
+      if (activeTabRef.current !== 'home') {
+        // Step 1: Return directly to Home dashboard and re-arm the exit guard
+        setIsQuranImmersive(false);
+        setActiveTab('home');
+        try {
+          window.history.pushState({ roohExitGuard: true }, '', window.location.href);
+        } catch {
+          // Ignore
+        }
+        return;
       }
+
+      // Step 2: Already on Home -> open Exit Confirmation without re-arming guard
+      setExitFallbackHint(false);
       setShowExitConfirm(true);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const handleCancelExit = useCallback(() => {
+    setShowExitConfirm(false);
+    setExitFallbackHint(false);
+    try {
+      if (!window.history.state?.roohExitGuard) {
+        window.history.pushState({ roohExitGuard: true }, '', window.location.href);
+      }
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const handleConfirmExit = useCallback(() => {
+    try {
+      window.open('', '_self');
+      window.close();
+    } catch {
+      // Ignore
+    }
+    try {
+      window.history.back();
+    } catch {
+      // Ignore
+    }
+    // Mobile Chrome PWAs block JS window.close() for security; keep guard unpushed so 1 hardware Back press exits immediately
+    setExitFallbackHint(true);
   }, []);
 
   // Derive active clean path + SEO section for History & <head> tags
@@ -251,6 +300,51 @@ function AppContent() {
         />
       )}
 
+      {/* Live App Update Banner (Triggered when 24h auto-check detects a new Cloudflare build) */}
+      {updateBannerVisible && (
+        <div
+          role="status"
+          className="fixed inset-x-3 top-3 z-50 mx-auto flex max-w-md items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-xl backdrop-blur-md"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--bg-surface) 96%, transparent)',
+            borderColor: 'var(--accent)',
+          }}
+        >
+          <div className="min-w-0">
+            <p className="truncate text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
+              {locale === 'ar' ? 'يتوفر تحديث جديد لتطبيق «رووح»' : 'New update available for Rouh'}
+            </p>
+            <p className="truncate text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
+              {locale === 'ar'
+                ? 'اضغط تحديث لتفعيل أحدث الميزات والتحسينات فوراً.'
+                : 'Tap update to load the latest features & fixes.'}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={applyAppUpdateReload}
+              className="smooth-press rounded-xl px-3 py-1.5 text-xs font-bold"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-text)',
+              }}
+            >
+              {locale === 'ar' ? 'تحديث الآن' : 'Update'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setUpdateBannerVisible(false)}
+              aria-label={locale === 'ar' ? 'إغلاق' : 'Dismiss'}
+              className="smooth-press flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Hardware Back Button Exit Confirmation Modal */}
       {showExitConfirm && (
         <div
@@ -258,7 +352,7 @@ function AppContent() {
           aria-modal="true"
           aria-labelledby="exit-app-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-          onClick={() => setShowExitConfirm(false)}
+          onClick={handleCancelExit}
         >
           <div
             className="w-full max-w-xs rounded-2xl border p-5 shadow-2xl"
@@ -276,14 +370,18 @@ function AppContent() {
               {locale === 'ar' ? 'هل ترغب بإغلاق التطبيق؟' : 'Exit Rouh?'}
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              {locale === 'ar'
-                ? 'أنت على وشك الخروج من التطبيق. يمكنك العودة في أي وقت.'
-                : 'You are about to close the app. You can return anytime.'}
+              {exitFallbackHint
+                ? locale === 'ar'
+                  ? 'لأسباب أمان المتصفح، اضغط زر الرجوع في الهاتف الآن وسيتم إغلاق التطبيق فوراً.'
+                  : 'Browser security requires pressing your device Back button once more to exit.'
+                : locale === 'ar'
+                  ? 'اضغط «إغلاق التطبيق» أو اضغط زر الرجوع في الهاتف مرة أخرى للخروج.'
+                  : 'Tap Exit App or press your device Back button again to close.'}
             </p>
             <div className="mt-4 flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setShowExitConfirm(false)}
+                onClick={handleCancelExit}
                 className="smooth-press flex-1 rounded-xl border px-3 py-2.5 text-xs font-bold"
                 style={{
                   backgroundColor: 'var(--bg-subtle)',
@@ -295,22 +393,7 @@ function AppContent() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  allowExitRef.current = true;
-                  setShowExitConfirm(false);
-                  try {
-                    window.history.go(-2);
-                  } catch {
-                    // Fallback
-                  }
-                  window.setTimeout(() => {
-                    try {
-                      window.close();
-                    } catch {
-                      // Ignore
-                    }
-                  }, 150);
-                }}
+                onClick={handleConfirmExit}
                 className="smooth-press flex-1 rounded-xl px-3 py-2.5 text-xs font-bold"
                 style={{
                   backgroundColor: 'var(--danger)',
