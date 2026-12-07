@@ -4,7 +4,6 @@ import { formatLocalDateKey } from './dateUtils';
 import { resolvePrayerSoundId, startAdhanPlayback } from './adhanAudio';
 import {
   computeNextObligatoryPrayer,
-  formatCountdownHMS,
   formatPrayerClockTime,
   type PrayerId,
 } from './prayerEngine';
@@ -124,21 +123,46 @@ export async function updatePersistentNextPrayerNotification(
     return;
   }
 
-  const clockTime = formatPrayerClockTime(next.time, settings.location.timeZone, locale);
+  // Because mobile browsers suspend JS timers when the app is closed, showing a single
+  // "next prayer" becomes stale hours later. Showing all 5 daily prayer times stays 100% accurate all day!
+  const tz = settings.location.timeZone;
+  const shortAr: Record<'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha', string> = {
+    fajr: 'فجر',
+    dhuhr: 'ظهر',
+    asr: 'عصر',
+    maghrib: 'مغرب',
+    isha: 'عشاء',
+  };
+  const shortEn: Record<'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha', string> = {
+    fajr: 'Fajr',
+    dhuhr: 'Dhuhr',
+    asr: 'Asr',
+    maghrib: 'Maghrib',
+    isha: 'Isha',
+  };
+  const shortLabels = locale === 'ar' ? shortAr : shortEn;
+  const order: Array<'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'> = [
+    'fajr',
+    'dhuhr',
+    'asr',
+    'maghrib',
+    'isha',
+  ];
 
-  // Build concise upcoming schedule snippet so notification stays accurate even while phone sleeps
-  const order: PrayerId[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  const upcomingSummary = order
-    .filter((id) => today[id].getTime() > now.getTime() && id !== next.id)
-    .slice(0, 2)
-    .map((id) => `${labels[id]} ${formatPrayerClockTime(today[id], settings.location.timeZone, locale)}`)
+  const scheduleLine = order
+    .map((id) => {
+      const tStr = formatPrayerClockTime(today[id], tz, locale)
+        .replace(/\s*(AM|PM|ص|م)$/i, '')
+        .trim();
+      return `${shortLabels[id]} ${tStr}`;
+    })
     .join(' · ');
 
-  // Ultra-concise title so Chrome never truncates it next to the domain name
-  const title = `${next.label} · ${clockTime}`;
-  const body = upcomingSummary
-    ? `${settings.location.cityName} · ${upcomingSummary}`
-    : `${settings.location.cityName} · ${formatCountdownHMS(next.remainingMs)}`;
+  const title =
+    locale === 'ar'
+      ? `مواقيت اليوم · ${settings.location.cityName}`
+      : `Today's Prayers · ${settings.location.cityName}`;
+  const body = scheduleLine;
 
   await showAppNotification(title, {
     body,
@@ -146,7 +170,7 @@ export async function updatePersistentNextPrayerNotification(
     icon: '/pwa-192x192.png',
     badge: '/notification-badge.png',
     silent: true,
-    requireInteraction: true,
+    requireInteraction: false,
     dir: locale === 'ar' ? 'rtl' : 'ltr',
     lang: locale,
   } as NotificationOptions);
