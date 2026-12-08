@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T19:55:24.126Z",
+  "generatedAt": "2026-12-08T08:07:01.011Z",
   "integrityVerified": true,
   "files": {
     "quran-uthmani.json": {
@@ -17,10 +17,10 @@
     "adhkar.json": {
       "source": "حصن المسلم من أذكار الكتاب والسنة — د. سعيد بن علي بن وهف القحطاني (مع استخلاص الآيات برمجياً من مصحف Tanzil العثماني)",
       "license": "Public Domain / Open Islamic Heritage",
-      "categoryCount": 8,
-      "itemCount": 68,
-      "bytes": 43598,
-      "sha256": "05296b6e2144c61e0ff0e749f7908ac6544a3f33ec01ad24cfcdbc402bd3176d"
+      "categoryCount": 9,
+      "itemCount": 102,
+      "bytes": 62485,
+      "sha256": "a71038dfe89117c47c427c3528830ed3f6b19889e3f878c2e0571086038f24d9"
     }
   },
   "optionalFont": {
