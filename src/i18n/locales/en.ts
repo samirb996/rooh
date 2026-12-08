@@ -256,6 +256,7 @@ export const enDictionary: TranslationDictionary = {
         cream: 'Warm Cream',
         emerald: 'Royal Emerald',
         night: 'Calm Night',
+        mihrab: 'Ivory Mihrab',
       },
       renderingPreview: 'Rendering high-resolution card...',
       renderError: 'Unable to render image card in this browser.',
@@ -377,6 +378,10 @@ export const enDictionary: TranslationDictionary = {
       duas: {
         title: 'Quranic & Prophetic Duas',
         subtitle: 'Comprehensive supplications from the Noble Quran and Sunnah ﷺ',
+      },
+      sunnah_surahs: {
+        title: 'Sunnah Surahs & Virtues',
+        subtitle: 'Al-Mulk, Al-Kahf, As-Sajdah, Yasin, Al-Waqiah',
       },
     },
   },
@@ -522,10 +527,40 @@ export const enDictionary: TranslationDictionary = {
         subtitle: 'Sheikh Nasser Al-Qatami · Serene Recitation',
         origin: 'Saudi Arabia',
       },
-      'makkah-takbir': {
-        title: 'Adhan Takbir Only (Short Alert)',
-        subtitle: 'Makkah Haram Takbir · 17 seconds',
+      abdulbasit: {
+        title: 'Adhan (AbdulBaset AbdulSamad)',
+        subtitle: 'Classic Reverent Voice · Full Adhan',
+        origin: 'Egypt',
+      },
+      'ali-mulla': {
+        title: 'Adhan (Ali Ahmed Mulla)',
+        subtitle: 'Dean of Makkah Muezzins · Al-Haram',
         origin: 'Makkah',
+      },
+      cairo: {
+        title: 'Cairo Adhan',
+        subtitle: 'Classic Egyptian Adhan · Melodic Call',
+        origin: 'Cairo',
+      },
+      'makkah-takbir': {
+        title: 'Makkah Takbirat Only (Short)',
+        subtitle: 'Takbirat only · 17 seconds',
+        origin: 'Makkah',
+      },
+      'madinah-takbir': {
+        title: 'Madinah Takbirat Only (Short)',
+        subtitle: 'Prophet’s Mosque Takbirat · 17 seconds',
+        origin: 'Madinah',
+      },
+      'aqsa-takbir': {
+        title: 'Al-Aqsa Takbirat Only (Short)',
+        subtitle: 'Al-Aqsa Takbirat only · 18 seconds',
+        origin: 'Jerusalem',
+      },
+      'qatami-takbir': {
+        title: 'Al-Qatami Takbirat Only (Short)',
+        subtitle: 'Sheikh Nasser Al-Qatami Takbirat · 15 seconds',
+        origin: 'Saudi Arabia',
       },
     },
     soundModal: {

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Bed,
+  BookOpen,
   CalendarDays,
   CheckCircle2,
   ChevronLeft,
@@ -13,6 +14,7 @@ import {
   Moon,
   Plus,
   RotateCcw,
+  Share2,
   Shield,
   Sparkles,
   Sun,
@@ -27,6 +29,8 @@ import type {
   AdhkarDataset,
 } from '../../types/domain';
 import { useAppSettings } from '../../hooks/useAppSettings';
+import { useQuranData } from '../../hooks/useQuranData';
+import { stripLeadingBasmalah } from '../../lib/arabicSearch';
 import {
   DEFAULT_ADHKAR_STATS,
   listAllAdhkarDaily,
@@ -36,9 +40,13 @@ import {
   saveAdhkarStats,
 } from '../../db/database';
 import { fetchStaticJsonOfflineFirst } from '../../lib/offlineEngine';
-import { getEffectiveDayKey } from '../../lib/dateUtils';
+import { getEffectiveDayKey, toArabicIndicDigits } from '../../lib/dateUtils';
 import { getTodayFajrTime } from '../../lib/prayerEngine';
 import { triggerCountFeedback } from '../../lib/feedback';
+import {
+  ShareIslamicCardModal,
+  type ShareCardInput,
+} from '../common/ShareIslamicCardModal';
 
 function CategoryIcon({ name, className }: { name: string; className?: string }) {
   switch (name) {
@@ -56,6 +64,8 @@ function CategoryIcon({ name, className }: { name: string; className?: string })
       return <Home className={className} />;
     case 'shield':
       return <Shield className={className} />;
+    case 'book':
+      return <BookOpen className={className} />;
     default:
       return <Heart className={className} />;
   }
@@ -63,12 +73,14 @@ function CategoryIcon({ name, className }: { name: string; className?: string })
 
 export const AdhkarScreen: React.FC = () => {
   const { settings, isRtl, t, formatNum, updateSettings, dbRevision } = useAppSettings();
+  const { surahs } = useQuranData();
 
   const [dataset, setDataset] = useState<AdhkarDataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [activeDhikrIndex, setActiveDhikrIndex] = useState<number>(0);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [shareCard, setShareCard] = useState<ShareCardInput | null>(null);
 
   const [dailyRecord, setDailyRecord] = useState<AdhkarDailyRecord | null>(null);
   const [stats, setStats] = useState<AdhkarCumulativeStats>(DEFAULT_ADHKAR_STATS);
@@ -392,18 +404,100 @@ export const AdhkarScreen: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Selectable Authentic Arabic Dhikr Text (Always RTL) */}
-                  <p
-                    dir="rtl"
-                    className="selectable-text whitespace-pre-line font-quran text-right"
-                    style={{
-                      fontSize: `${settings.adhkarFontSize}px`,
-                      lineHeight: 2.15,
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    {item.text}
-                  </p>
+                  {/* Timing & Virtue Banner (when present, e.g. Sunnah Surahs) */}
+                  {(item.timing || item.virtue) && (
+                    <div
+                      dir="rtl"
+                      className="mb-3.5 space-y-1.5 rounded-2xl border p-3 text-right"
+                      style={{
+                        backgroundColor: 'var(--gold-soft)',
+                        borderColor: 'var(--border-strong)',
+                      }}
+                    >
+                      {item.timing && (
+                        <div className="text-[11px] font-bold" style={{ color: 'var(--accent)' }}>
+                          الموعد: {item.timing}
+                        </div>
+                      )}
+                      {item.virtue && (
+                        <p
+                          className="text-xs leading-relaxed"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          {item.virtue}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Full Uthmani Surah Text (when item references a Surah) OR Standard Dhikr Text */}
+                  {(() => {
+                    const matchedSurah = item.surahNumber
+                      ? surahs.find((s) => s.number === item.surahNumber)
+                      : undefined;
+                    if (matchedSurah) {
+                      const showBasmalah = matchedSurah.number !== 1 && matchedSurah.number !== 9;
+                      return (
+                        <div dir="rtl" className="space-y-3 text-right">
+                          <div
+                            className="rounded-xl border px-3 py-1.5 text-center font-quran text-lg"
+                            style={{
+                              backgroundColor: 'var(--bg-subtle)',
+                              borderColor: 'var(--border-subtle)',
+                              color: 'var(--text-primary)',
+                            }}
+                          >
+                            {matchedSurah.name}
+                          </div>
+                          {showBasmalah && (
+                            <p
+                              className="text-center font-quran"
+                              style={{
+                                fontSize: `${Math.max(18, settings.adhkarFontSize - 2)}px`,
+                                color: 'var(--text-primary)',
+                              }}
+                            >
+                              بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                            </p>
+                          )}
+                          <div
+                            className="selectable-text text-justify font-quran"
+                            style={{
+                              fontSize: `${settings.adhkarFontSize}px`,
+                              lineHeight: 2.1,
+                              color: 'var(--text-primary)',
+                            }}
+                          >
+                            {matchedSurah.ayahs.map((a) => (
+                              <span key={a.n}>
+                                {stripLeadingBasmalah(matchedSurah.number, a.nInSurah, a.text)}{' '}
+                                <span
+                                  className="inline-block whitespace-nowrap px-0.5 text-[0.76em] select-none"
+                                  style={{ color: 'var(--gold-ornament)' }}
+                                >
+                                  ﴿{toArabicIndicDigits(a.nInSurah)}﴾
+                                </span>{' '}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <p
+                        dir="rtl"
+                        className="selectable-text whitespace-pre-line font-quran text-right"
+                        style={{
+                          fontSize: `${settings.adhkarFontSize}px`,
+                          lineHeight: 2.15,
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        {item.text}
+                      </p>
+                    );
+                  })()}
 
                   {/* Authentic Source Metadata */}
                   <p
@@ -480,6 +574,30 @@ export const AdhkarScreen: React.FC = () => {
                     <span>{isRtl ? 'السابق' : 'Previous'}</span>
                   </button>
 
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const body = item.virtue ? `${item.text}\n\n${item.virtue}` : item.text;
+                      setShareCard({
+                        kind: item.virtue ? 'hadith' : 'dhikr',
+                        title: activeCopy.title,
+                        bodyText: body,
+                        sourceText: item.source,
+                        fileName: `rooh-${item.id}`,
+                      });
+                    }}
+                    aria-label={isRtl ? 'مشاركة الذكر كصورة' : 'Share as Image'}
+                    title={isRtl ? 'مشاركة كصورة' : 'Share as Image'}
+                    className="smooth-press flex min-h-[42px] min-w-[46px] shrink-0 items-center justify-center rounded-xl border px-2.5"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    <Share2 className="h-4 w-4" />
+                  </button>
+
                   {isLast ? (
                     <button
                       type="button"
@@ -517,6 +635,8 @@ export const AdhkarScreen: React.FC = () => {
             </div>
           );
         })()}
+
+        <ShareIslamicCardModal card={shareCard} onClose={() => setShareCard(null)} />
       </div>
     );
   }

@@ -19,7 +19,8 @@ export type AdhkarCategoryId =
   | 'wakeup'
   | 'mosque_home'
   | 'ruqyah'
-  | 'duas';
+  | 'duas'
+  | 'sunnah_surahs';
 
 export type CalculationMethodId =
   | 'UmmAlQura'
@@ -39,7 +40,13 @@ export type AdhanVoiceId =
   | 'aqsa'
   | 'alafasy-fajr'
   | 'qatami'
-  | 'makkah-takbir';
+  | 'abdulbasit'
+  | 'ali-mulla'
+  | 'cairo'
+  | 'makkah-takbir'
+  | 'madinah-takbir'
+  | 'aqsa-takbir'
+  | 'qatami-takbir';
 
 export type AdhanSoundId = 'silent' | AdhanVoiceId;
 
@@ -177,6 +184,9 @@ export interface AdhkarItem {
   text: string;
   count: number;
   source: string;
+  surahNumber?: number;
+  timing?: string;
+  virtue?: string;
 }
 
 export interface AdhkarCategory {

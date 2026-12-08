@@ -255,6 +255,7 @@ export const arDictionary: TranslationDictionary = {
         cream: 'ورقي كريمي',
         emerald: 'زمردي مذهب',
         night: 'ليلي هادئ',
+        mihrab: 'محراب عاجي',
       },
       renderingPreview: 'جاري تجهيز البطاقة بدقة عالية...',
       renderError: 'تعذر توليد بطاقة الصورة في المتصفح.',
@@ -373,6 +374,10 @@ export const arDictionary: TranslationDictionary = {
       duas: {
         title: 'أدعية قرآنية ونبوية',
         subtitle: 'جوامع الدعاء من كتاب الله تعالى وسنة نبيه ﷺ',
+      },
+      sunnah_surahs: {
+        title: 'السور المأثورة وفضائلها',
+        subtitle: 'سورة الملك، الكهف، السجدة، يس، الواقعة وغيرها',
       },
     },
   },
@@ -511,10 +516,40 @@ export const arDictionary: TranslationDictionary = {
         subtitle: 'الشيخ ناصر القطامي · نداء خاشع',
         origin: 'السعودية',
       },
-      'makkah-takbir': {
-        title: 'تكبيرات الأذان (تنبيه قصير)',
-        subtitle: 'تكبير الحرم المكي فقط · 17 ثانية',
+      abdulbasit: {
+        title: 'أذان (عبد الباسط عبد الصمد)',
+        subtitle: 'الصوت الكلاسيكي الخاشع · أذان كامل',
+        origin: 'مصر',
+      },
+      'ali-mulla': {
+        title: 'أذان (علي أحمد ملا)',
+        subtitle: 'عميد مؤذني المسجد الحرام · أذان مكي أصيل',
         origin: 'مكة المكرمة',
+      },
+      cairo: {
+        title: 'أذان القاهرة',
+        subtitle: 'الأذان المصري التراثي · نداء عذب',
+        origin: 'القاهرة',
+      },
+      'makkah-takbir': {
+        title: 'تكبيرات مكة (مختصر)',
+        subtitle: 'تكبيرات فقط بدون أذان كامل · 17 ثانية',
+        origin: 'مكة المكرمة',
+      },
+      'madinah-takbir': {
+        title: 'تكبيرات المدينة (مختصر)',
+        subtitle: 'تكبيرات المسجد النبوي فقط · 17 ثانية',
+        origin: 'المدينة المنورة',
+      },
+      'aqsa-takbir': {
+        title: 'تكبيرات الأقصى (مختصر)',
+        subtitle: 'تكبيرات المسجد الأقصى فقط · 18 ثانية',
+        origin: 'القدس',
+      },
+      'qatami-takbir': {
+        title: 'تكبيرات القطامي (مختصر)',
+        subtitle: 'تكبيرات الشيخ ناصر القطامي فقط · 15 ثانية',
+        origin: 'السعودية',
       },
     },
     soundModal: {

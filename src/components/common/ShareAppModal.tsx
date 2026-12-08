@@ -1,0 +1,247 @@
+import React, { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import { Check, Copy, Download, Heart, QrCode, Share2, X } from 'lucide-react';
+import { useAppSettings } from '../../hooks/useAppSettings';
+
+interface ShareAppModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+const APP_SHARE_URL = 'https://rooh.samirb.com';
+
+export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose }) => {
+  const { locale } = useAppSettings();
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    QRCode.toDataURL(APP_SHARE_URL, {
+      width: 480,
+      margin: 2,
+      color: {
+        dark: '#0B2A21',
+        light: '#FFFFFF',
+      },
+      errorCorrectionLevel: 'M',
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const shareTextAr =
+    'تطبيق «رووح» — صدقة جارية، القرآن الكريم بالرسم العثماني، التفسير الميسر، الأذكار، المسبحة، مواقيت الصلاة والقبلة مجاناً وبلا إعلانات أو إنترنت:\nhttps://rooh.samirb.com\n\nقال ﷺ: «مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»';
+  const shareTextEn =
+    'Rouh — Free, Ad-Free Offline Quran, Tafsir, Adhkar, Tasbih, Prayer Times & Qibla PWA:\nhttps://rooh.samirb.com\n\nProphet Muhammad ﷺ said: "Whoever guides someone to goodness will have a reward like one who did it." (Muslim)';
+  const shareText = locale === 'ar' ? shareTextAr : shareTextEn;
+
+  const handleNativeShare = async () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: locale === 'ar' ? 'رووح — القرآن الكريم والأذكار' : 'Rouh — Quran & Adhkar',
+          text: shareText,
+          url: APP_SHARE_URL,
+        });
+        return;
+      } catch {
+        // Fallback to WhatsApp share URL
+      }
+    }
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(APP_SHARE_URL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleSaveQr = () => {
+    if (!qrDataUrl) return;
+    const link = document.createElement('a');
+    link.href = qrDataUrl;
+    link.download = 'rooh-qr.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={locale === 'ar' ? 'شارك التطبيق واكسب الأجر' : 'Share Rouh & Earn Reward'}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs sm:items-center sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border shadow-2xl sm:rounded-3xl"
+        style={{
+          backgroundColor: 'var(--bg-canvas)',
+          borderColor: 'var(--border-strong)',
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div
+          className="flex shrink-0 items-center justify-between border-b px-4 py-3"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <Heart className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+            <h2 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+              {locale === 'ar' ? 'شارك التطبيق واكسب الأجر' : 'Share & Earn Ongoing Reward'}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={locale === 'ar' ? 'إغلاق' : 'Close'}
+            className="smooth-press flex h-8 w-8 items-center justify-center rounded-xl"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="app-scroll flex-1 space-y-3.5 p-4">
+          {/* Authentic Sahih Hadith Card */}
+          <div
+            className="space-y-2 rounded-2xl border p-4 text-center"
+            style={{
+              backgroundColor: 'var(--gold-soft)',
+              borderColor: 'var(--border-strong)',
+            }}
+          >
+            <p className="text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+              {locale === 'ar' ? 'قال رسول الله ﷺ:' : 'Prophet Muhammad ﷺ said:'}
+            </p>
+            <p
+              dir="rtl"
+              className="font-quran text-lg leading-loose"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              «مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»
+            </p>
+            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {locale === 'ar'
+                ? 'رواه مسلم (1893) · شارك التطبيق ولك مثل أجر كل من يقرأ آية أو يذكر الله بسببه'
+                : 'Sahih Muslim (1893) · Share Rouh as Sadaqah Jariyah with family & friends'}
+            </p>
+          </div>
+
+          {/* Scannable QR Code Card */}
+          <div
+            className="flex flex-col items-center gap-2.5 rounded-2xl border p-4 text-center"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
+              <QrCode className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              <span>
+                {locale === 'ar' ? 'امسح الرمز بكاميرا الهاتف' : 'Scan with Phone Camera'}
+              </span>
+            </div>
+
+            {qrDataUrl ? (
+              <div className="rounded-2xl border bg-white p-2.5 shadow-xs" style={{ borderColor: 'var(--border-subtle)' }}>
+                <img
+                  src={qrDataUrl}
+                  alt="QR Code — rooh.samirb.com"
+                  className="h-40 w-40 object-contain"
+                />
+              </div>
+            ) : (
+              <div className="flex h-40 w-40 items-center justify-center rounded-2xl bg-white/50 text-xs">
+                ...
+              </div>
+            )}
+
+            <span className="text-xs font-bold tracking-wide" style={{ color: 'var(--accent)' }} dir="ltr">
+              rooh.samirb.com
+            </span>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-2 pb-safe">
+            <button
+              type="button"
+              onClick={handleNativeShare}
+              className="smooth-press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl text-sm font-bold"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-text)',
+              }}
+            >
+              <Share2 className="h-4 w-4" />
+              <span>
+                {locale === 'ar'
+                  ? 'مشاركة عبر واتساب والمنصات'
+                  : 'Share via WhatsApp & Apps'}
+              </span>
+            </button>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
+                  color: copied ? 'var(--accent)' : 'var(--text-primary)',
+                }}
+              >
+                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                <span>
+                  {copied
+                    ? locale === 'ar'
+                      ? 'تم النسخ ✓'
+                      : 'Copied ✓'
+                    : locale === 'ar'
+                      ? 'نسخ الرابط'
+                      : 'Copy Link'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveQr}
+                className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <Download className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                <span>{locale === 'ar' ? 'حفظ صورة QR' : 'Save QR Image'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

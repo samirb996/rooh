@@ -6,10 +6,13 @@ import {
   BookOpen,
   Compass,
   Disc,
+  Heart,
   HeartHandshake,
   MapPin,
   Moon,
+  QrCode,
   Settings,
+  Share2,
   Sun,
 } from 'lucide-react';
 import type { AppTheme, KhatmahPlan, ReadingPosition } from '../../types/domain';
@@ -47,6 +50,7 @@ import {
   RouhEmblem,
 } from '../common/PrayerIcons';
 import { SmartInstallOrOfflineCard } from '../common/SmartInstallOrOfflineCard';
+import { ShareAppModal } from '../common/ShareAppModal';
 
 export interface HomeNavigationActions {
   onOpenQuran: () => void;
@@ -85,6 +89,7 @@ export const HomeScreen: React.FC<HomeNavigationActions> = ({
   const [adhkarCompletedCats, setAdhkarCompletedCats] = useState<number>(0);
   const [tasbihTodayCount, setTasbihTodayCount] = useState<number>(0);
   const [prayersDoneCount, setPrayersDoneCount] = useState<number>(0);
+  const [showShareModal, setShowShareModal] = useState<boolean>(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -233,6 +238,16 @@ export const HomeScreen: React.FC<HomeNavigationActions> = ({
             ) : (
               <Sun className="h-[18px] w-[18px]" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowShareModal(true)}
+            aria-label={locale === 'ar' ? 'شارك التطبيق واكسب الأجر' : 'Share App'}
+            className="smooth-press flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl"
+            style={{ color: 'var(--accent)' }}
+          >
+            <Share2 className="h-[18px] w-[18px]" />
           </button>
 
           <button
@@ -507,11 +522,55 @@ export const HomeScreen: React.FC<HomeNavigationActions> = ({
           </div>
         </section>
 
+        {/* 4.5 Sadaqah Jariyah: Share App & Earn Reward Card */}
+        <button
+          type="button"
+          onClick={() => setShowShareModal(true)}
+          className="smooth-press flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-start"
+          style={{
+            backgroundColor: 'var(--gold-soft)',
+            borderColor: 'var(--border-strong)',
+          }}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--accent)',
+              }}
+            >
+              <Heart className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
+                {locale === 'ar' ? 'شارك التطبيق واكسب الأجر' : 'Share Rouh & Earn Reward'}
+              </div>
+              <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                {locale === 'ar'
+                  ? '«مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»'
+                  : '“Whoever guides to goodness gets the same reward”'}
+              </div>
+            </div>
+          </div>
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+            style={{
+              backgroundColor: 'var(--accent)',
+              color: 'var(--accent-text)',
+            }}
+          >
+            <QrCode className="h-4 w-4" />
+          </span>
+        </button>
+
         {/* Quiet Forever-Ad-Free Sanctuary Pledge */}
         <p className="pb-2 text-center text-[11px]" style={{ color: 'var(--text-muted)' }}>
           {t.home.adFreePledge}
         </p>
       </div>
+
+      <ShareAppModal isOpen={showShareModal} onClose={() => setShowShareModal(false)} />
     </div>
   );
 };

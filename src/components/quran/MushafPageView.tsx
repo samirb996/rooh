@@ -38,6 +38,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const touchStartY = useRef<number | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressStartRef = useRef<{ x: number; y: number } | null>(null);
+  const longPressTriggeredRef = useRef<boolean>(false);
 
   const clearLongPress = () => {
     if (longPressTimerRef.current !== null) {
@@ -270,16 +271,18 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                           onPointerDown={(e) => {
                             if (e.pointerType === 'mouse' && e.button !== 0) return;
                             clearLongPress();
+                            longPressTriggeredRef.current = false;
                             longPressStartRef.current = { x: e.clientX, y: e.clientY };
                             longPressTimerRef.current = window.setTimeout(() => {
                               longPressTimerRef.current = null;
+                              longPressTriggeredRef.current = true;
                               try {
                                 navigator.vibrate?.(12);
                               } catch {
                                 // Ignore
                               }
                               onSelectAyah(ayah);
-                            }, 380);
+                            }, 350);
                           }}
                           onPointerMove={(e) => {
                             if (!longPressStartRef.current) return;
@@ -287,17 +290,27 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                               e.clientX - longPressStartRef.current.x,
                               e.clientY - longPressStartRef.current.y
                             );
-                            if (dist > 10) {
+                            if (dist > 14) {
                               clearLongPress();
                             }
                           }}
                           onPointerUp={clearLongPress}
                           onPointerCancel={clearLongPress}
                           onPointerLeave={clearLongPress}
+                          onClick={() => {
+                            if (longPressTriggeredRef.current) {
+                              longPressTriggeredRef.current = false;
+                              return;
+                            }
+                            onSelectAyah(ayah);
+                          }}
                           onContextMenu={(e) => {
                             e.preventDefault();
                             clearLongPress();
-                            onSelectAyah(ayah);
+                            if (!longPressTriggeredRef.current) {
+                              longPressTriggeredRef.current = true;
+                              onSelectAyah(ayah);
+                            }
                           }}
                           role="button"
                           tabIndex={0}

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  HardDriveDownload,
   Pause,
   Play,
   Volume2,
@@ -15,8 +16,10 @@ import { useAppSettings } from '../../hooks/useAppSettings';
 import type { PrayerId } from '../../lib/prayerEngine';
 import {
   ADHAN_VOICES,
+  cacheAdhanVoiceOffline,
   formatAudioTimeMMSS,
   getAdhanPlaybackSnapshot,
+  listCachedAdhanVoices,
   resolvePrayerSoundId,
   startAdhanPlayback,
   stopAdhanPlayback,
@@ -41,7 +44,13 @@ const SOUND_CHOICES: readonly AdhanSoundId[] = [
   'aqsa',
   'alafasy-fajr',
   'qatami',
+  'abdulbasit',
+  'ali-mulla',
+  'cairo',
   'makkah-takbir',
+  'madinah-takbir',
+  'aqsa-takbir',
+  'qatami-takbir',
 ] as const;
 
 export interface AdhanSoundModalProps {
@@ -57,19 +66,34 @@ export const AdhanSoundModal: React.FC<AdhanSoundModalProps> = ({
   onClose,
   onPreviewFullOverlay,
 }) => {
-  const { settings, isRtl, t, updateSettings } = useAppSettings();
+  const { settings, locale, isRtl, t, updateSettings } = useAppSettings();
   const [selectedPrayerId, setSelectedPrayerId] = useState<PrayerId>(initialPrayerId);
+  const [soundFilter, setSoundFilter] = useState<'all' | 'full' | 'takbir'>('all');
   const [playback, setPlayback] = useState<AdhanPlaybackSnapshot>(() =>
     getAdhanPlaybackSnapshot()
   );
   const [appliedToast, setAppliedToast] = useState(false);
+  const [cachedVoices, setCachedVoices] = useState<Set<AdhanVoiceId>>(() => new Set());
+  const [cachingVoiceId, setCachingVoiceId] = useState<AdhanVoiceId | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setSelectedPrayerId(initialPrayerId);
       setAppliedToast(false);
+      listCachedAdhanVoices().then(setCachedVoices).catch(() => {});
+      // Ensure the currently active sound for this prayer is downloaded offline automatically
+      const currentSound = resolvePrayerSoundId(settings, initialPrayerId);
+      if (currentSound !== 'silent') {
+        cacheAdhanVoiceOffline(currentSound)
+          .then((ok) => {
+            if (ok) {
+              setCachedVoices((prev) => new Set([...prev, currentSound]));
+            }
+          })
+          .catch(() => {});
+      }
     }
-  }, [isOpen, initialPrayerId]);
+  }, [isOpen, initialPrayerId, settings]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -101,6 +125,21 @@ export const AdhanSoundModal: React.FC<AdhanSoundModalProps> = ({
       updateSettings({
         prayerSounds: nextPrayerSounds,
       });
+    }
+
+    // Automatically download and persist selected Adhan voice locally for offline playback
+    if (soundId !== 'silent') {
+      setCachingVoiceId(soundId);
+      cacheAdhanVoiceOffline(soundId)
+        .then((ok) => {
+          if (ok) {
+            setCachedVoices((prev) => new Set([...prev, soundId]));
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          setCachingVoiceId((prev) => (prev === soundId ? null : prev));
+        });
     }
     setAppliedToast(false);
   };
@@ -254,9 +293,49 @@ export const AdhanSoundModal: React.FC<AdhanSoundModalProps> = ({
         </div>
       )}
 
+      {/* Filter Tabs: All / Full Adhan / Short Takbirat Only */}
+      <div
+        className="grid shrink-0 grid-cols-3 gap-1.5 border-b px-3 py-2"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        {(
+          [
+            { id: 'all', ar: 'الكل', en: 'All' },
+            { id: 'full', ar: 'أذان كامل', en: 'Full Adhan' },
+            { id: 'takbir', ar: 'تكبيرات فقط', en: 'Takbirat Only' },
+          ] as const
+        ).map((tab) => {
+          const active = soundFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSoundFilter(tab.id)}
+              className="smooth-press min-h-[34px] rounded-xl border px-2 text-xs font-bold"
+              style={{
+                backgroundColor: active ? 'var(--accent)' : 'var(--bg-subtle)',
+                borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+              }}
+            >
+              {locale === 'ar' ? tab.ar : tab.en}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Scrollable Sound Choices List */}
       <div className="app-scroll flex-1 divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
-        {SOUND_CHOICES.map((soundId) => {
+        {SOUND_CHOICES.filter((soundId) => {
+          if (soundFilter === 'all') return true;
+          if (soundId === 'silent') return false;
+          const meta = ADHAN_VOICES.find((v) => v.id === soundId);
+          if (!meta) return true;
+          return soundFilter === 'takbir' ? Boolean(meta.isShortTakbir) : !meta.isShortTakbir;
+        }).map((soundId) => {
           const isSelected = activeSoundId === soundId;
           const locVoice = t.prayer.adhanVoices[soundId];
           const voiceMeta =
@@ -320,12 +399,35 @@ export const AdhanSoundModal: React.FC<AdhanSoundModalProps> = ({
                   </div>
 
                   <div
-                    className="mt-0.5 truncate text-xs"
+                    className="mt-0.5 flex flex-wrap items-center gap-1 text-xs"
                     style={{ color: 'var(--text-secondary)' }}
                   >
                     <span>{locVoice.subtitle}</span>
                     <span aria-hidden="true"> · </span>
                     <span style={{ color: 'var(--text-muted)' }}>{locVoice.origin}</span>
+                    {voiceMeta && cachingVoiceId === voiceMeta.id && (
+                      <span
+                        className="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+                        style={{
+                          backgroundColor: 'var(--gold-soft)',
+                          color: 'var(--gold-ornament)',
+                        }}
+                      >
+                        {locale === 'ar' ? 'جارٍ التنزيل...' : 'Saving...'}
+                      </span>
+                    )}
+                    {voiceMeta && cachedVoices.has(voiceMeta.id) && (
+                      <span
+                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          color: 'var(--accent)',
+                        }}
+                      >
+                        <HardDriveDownload className="h-2.5 w-2.5" />
+                        <span>{locale === 'ar' ? 'أوفلاين' : 'Offline'}</span>
+                      </span>
+                    )}
                   </div>
 
                   {isThisActiveTrack && voiceMeta && (

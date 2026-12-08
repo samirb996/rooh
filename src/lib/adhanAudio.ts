@@ -49,9 +49,48 @@ export const ADHAN_VOICES: readonly AdhanVoiceMeta[] = [
     badgeType: 'muezzin',
   },
   {
+    id: 'abdulbasit',
+    audioPath: '/audio/adhan/abdulbasit.mp3',
+    durationSec: 133,
+    badgeType: 'muezzin',
+  },
+  {
+    id: 'ali-mulla',
+    audioPath: '/audio/adhan/ali-mulla.mp3',
+    durationSec: 186,
+    badgeType: 'haram',
+  },
+  {
+    id: 'cairo',
+    audioPath: '/audio/adhan/cairo.mp3',
+    durationSec: 196,
+    badgeType: 'muezzin',
+  },
+  {
     id: 'makkah-takbir',
     audioPath: '/audio/adhan/makkah-takbir.mp3',
     durationSec: 17,
+    isShortTakbir: true,
+    badgeType: 'takbir',
+  },
+  {
+    id: 'madinah-takbir',
+    audioPath: '/audio/adhan/madinah-takbir.mp3',
+    durationSec: 17,
+    isShortTakbir: true,
+    badgeType: 'takbir',
+  },
+  {
+    id: 'aqsa-takbir',
+    audioPath: '/audio/adhan/aqsa-takbir.mp3',
+    durationSec: 18,
+    isShortTakbir: true,
+    badgeType: 'takbir',
+  },
+  {
+    id: 'qatami-takbir',
+    audioPath: '/audio/adhan/qatami-takbir.mp3',
+    durationSec: 15,
     isShortTakbir: true,
     badgeType: 'takbir',
   },
@@ -345,4 +384,30 @@ export async function cacheAdhanVoiceOffline(voiceId: AdhanVoiceId): Promise<boo
     // Offline or storage restricted
   }
   return false;
+}
+
+export async function isAdhanVoiceCachedOffline(voiceId: AdhanVoiceId): Promise<boolean> {
+  if (typeof window === 'undefined' || !('caches' in window)) return false;
+  try {
+    const cache = await window.caches.open(ADHAN_CACHE_NAME);
+    const match = await cache.match(getAdhanAudioUrl(voiceId));
+    return Boolean(match);
+  } catch {
+    return false;
+  }
+}
+
+export async function listCachedAdhanVoices(): Promise<Set<AdhanVoiceId>> {
+  const result = new Set<AdhanVoiceId>();
+  if (typeof window === 'undefined' || !('caches' in window)) return result;
+  try {
+    const cache = await window.caches.open(ADHAN_CACHE_NAME);
+    for (const v of ADHAN_VOICES) {
+      const m = await cache.match(v.audioPath);
+      if (m) result.add(v.id);
+    }
+  } catch {
+    // Ignore
+  }
+  return result;
 }

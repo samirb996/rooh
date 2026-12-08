@@ -18,6 +18,7 @@ import {
   MonitorSmartphone,
   Palette,
   RotateCw,
+  Share2,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
@@ -57,6 +58,7 @@ import {
 } from '../../lib/notificationEngine';
 import { PWAInstallModal } from './PWAInstallModal';
 import { OfflineCenterModal } from './OfflineCenterModal';
+import { ShareAppModal } from '../common/ShareAppModal';
 
 interface SettingsScreenProps {
   onBack?: () => void;
@@ -124,6 +126,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
 
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showOfflineModal, setShowOfflineModal] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
   const [storageStatus, setStorageStatus] = useState<StoragePersistenceStatus | null>(null);
   const [audioFilesCount, setAudioFilesCount] = useState<number>(0);
   const [manifest, setManifest] = useState<DataManifest | null>(null);
@@ -1094,6 +1097,23 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
               : 'Rouh is 100% open source under the MIT License — free to reuse, modify, self-host, and deploy without ads or tracking.'}
           </p>
 
+          <button
+            type="button"
+            onClick={() => setShowShareModal(true)}
+            className="smooth-press flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl text-xs font-bold"
+            style={{
+              backgroundColor: 'var(--accent)',
+              color: 'var(--accent-text)',
+            }}
+          >
+            <Share2 className="h-4 w-4 shrink-0" />
+            <span>
+              {locale === 'ar'
+                ? 'شارك التطبيق واكسب الأجر (QR + رابط)'
+                : 'Share Rouh & Earn Reward (QR + Link)'}
+            </span>
+          </button>
+
           <a
             href="https://github.com/samirb996/rooh"
             target="_blank"
@@ -1164,6 +1184,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
         isOpen={showOfflineModal}
         onClose={() => setShowOfflineModal(false)}
       />
+
+      <ShareAppModal isOpen={showShareModal} onClose={() => setShowShareModal(false)} />
     </div>
   );
 };

@@ -311,6 +311,7 @@ test('Extensible i18n registry & dictionaries satisfy complete coverage for all 
     'mosque_home',
     'ruqyah',
     'duas',
+    'sunnah_surahs',
   ];
 
   for (const localeMeta of SUPPORTED_LOCALES) {
@@ -794,7 +795,7 @@ test('Bundled authentic Muezzin Adhan MP3 files exist locally, feedback.ts has z
     'Synthesized musical Adhan chime must be completely removed from feedback.ts'
   );
 
-  assert.equal(ADHAN_VOICES.length, 6);
+  assert.equal(ADHAN_VOICES.length, 12);
   for (const voice of ADHAN_VOICES) {
     const relPath = getAdhanAudioUrl(voice.id).replace(/^\//, '');
     const fullPath = path.resolve(process.cwd(), 'public', relPath);
