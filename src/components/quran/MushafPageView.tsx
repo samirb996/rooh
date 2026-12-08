@@ -36,19 +36,15 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const ayahSpanRefs = useRef<Record<number, HTMLSpanElement | null>>({});
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
-  const longPressTimerRef = useRef<number | null>(null);
-  const longPressStartRef = useRef<{ x: number; y: number } | null>(null);
-  const longPressTriggeredRef = useRef<boolean>(false);
+  const prevPageRef = useRef<number>(page);
+  const [flipDirection, setFlipDirection] = React.useState<'next' | 'prev' | null>(null);
 
-  const clearLongPress = () => {
-    if (longPressTimerRef.current !== null) {
-      window.clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
+  useEffect(() => {
+    if (prevPageRef.current !== page) {
+      setFlipDirection(page > prevPageRef.current ? 'next' : 'prev');
+      prevPageRef.current = page;
     }
-    longPressStartRef.current = null;
-  };
-
-  useEffect(() => clearLongPress, [page]);
+  }, [page]);
 
   const isLandscape = effectiveOrientation === 'landscape';
   const firstAyah = ayahs[0];
@@ -155,16 +151,27 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         </button>
       </div>
 
-      {/* Edge-to-Edge Full-Screen Balanced Mushaf Body */}
+      {/* Edge-to-Edge Full-Screen Balanced Mushaf Body with Book Page-Flip Animation */}
       <div
+        key={`mushaf-page-${page}`}
         ref={scrollPaneRef}
-        className="app-scroll flex min-h-0 flex-1 flex-col"
+        className={`app-scroll flex min-h-0 flex-1 flex-col ${
+          flipDirection === 'next'
+            ? isRtl
+              ? 'mushaf-flip-prev'
+              : 'mushaf-flip-next'
+            : flipDirection === 'prev'
+              ? isRtl
+                ? 'mushaf-flip-next'
+                : 'mushaf-flip-prev'
+              : ''
+        }`}
         style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
       >
         <article
           aria-label={t.quran.mushafPageAria(page)}
           className={`mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-1 sm:px-8 ${
-            controlsVisible ? 'pb-16' : 'pb-4'
+            controlsVisible ? 'pb-14' : 'pb-2'
           }`}
         >
           {/* Balanced Connected Uthmani Surah Sections — Strictly RTL */}
@@ -268,50 +275,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                           ref={(el) => {
                             ayahSpanRefs.current[ayah.n] = el;
                           }}
-                          onPointerDown={(e) => {
-                            if (e.pointerType === 'mouse' && e.button !== 0) return;
-                            clearLongPress();
-                            longPressTriggeredRef.current = false;
-                            longPressStartRef.current = { x: e.clientX, y: e.clientY };
-                            longPressTimerRef.current = window.setTimeout(() => {
-                              longPressTimerRef.current = null;
-                              longPressTriggeredRef.current = true;
-                              try {
-                                navigator.vibrate?.(12);
-                              } catch {
-                                // Ignore
-                              }
-                              onSelectAyah(ayah);
-                            }, 350);
-                          }}
-                          onPointerMove={(e) => {
-                            if (!longPressStartRef.current) return;
-                            const dist = Math.hypot(
-                              e.clientX - longPressStartRef.current.x,
-                              e.clientY - longPressStartRef.current.y
-                            );
-                            if (dist > 14) {
-                              clearLongPress();
-                            }
-                          }}
-                          onPointerUp={clearLongPress}
-                          onPointerCancel={clearLongPress}
-                          onPointerLeave={clearLongPress}
-                          onClick={() => {
-                            if (longPressTriggeredRef.current) {
-                              longPressTriggeredRef.current = false;
-                              return;
-                            }
-                            onSelectAyah(ayah);
-                          }}
-                          onContextMenu={(e) => {
-                            e.preventDefault();
-                            clearLongPress();
-                            if (!longPressTriggeredRef.current) {
-                              longPressTriggeredRef.current = true;
-                              onSelectAyah(ayah);
-                            }
-                          }}
+                          onClick={() => onSelectAyah(ayah)}
                           role="button"
                           tabIndex={0}
                           aria-label={`${localizedSurah} — ${t.quran.ayahLabel(String(ayah.nInSurah))}`}
@@ -321,9 +285,8 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                               onSelectAyah(ayah);
                             }
                           }}
-                          className="select-none cursor-pointer rounded-md px-0.5 transition-colors"
+                          className="selectable-text cursor-pointer rounded-md px-0.5 transition-colors"
                           style={{
-                            WebkitTouchCallout: 'none',
                             backgroundColor: isPlaying
                               ? 'var(--accent-soft)'
                               : isSelected
@@ -352,24 +315,20 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         </article>
       </div>
 
-      {/* Quiet Pinned Centered Bottom Page Number (Always 1-tap reachable to show/hide controls) */}
-      <div
-        className={`mx-auto w-full max-w-3xl shrink-0 px-4 transition-[padding] duration-200 sm:px-8 ${
-          controlsVisible ? 'pb-[54px]' : 'pb-2'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={onToggleControls}
-          aria-label={`${t.quran.pageLabel(formatNum(page))} — ${
-            controlsVisible ? t.quran.reader.hideControlsAria : t.quran.reader.showControlsAria
-          }`}
-          className="flex min-h-[32px] w-full items-center justify-center text-xs font-semibold opacity-75 transition-opacity hover:opacity-100"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          <span className="tabular-nums">{formatNum(page)}</span>
-        </button>
-      </div>
+      {/* Compact Bottom Page Number (Shown only in Pure Reading mode; bottom bar already shows it when controlsVisible) */}
+      {!controlsVisible && (
+        <div className="mx-auto w-full max-w-3xl shrink-0 px-4 pb-1 sm:px-8">
+          <button
+            type="button"
+            onClick={onToggleControls}
+            aria-label={`${t.quran.pageLabel(formatNum(page))} — ${t.quran.reader.showControlsAria}`}
+            className="flex min-h-[24px] w-full items-center justify-center text-[11px] font-semibold opacity-70 transition-opacity hover:opacity-100"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <span className="tabular-nums">{formatNum(page)}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };
