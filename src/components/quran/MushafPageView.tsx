@@ -36,6 +36,8 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const ayahSpanRefs = useRef<Record<number, HTMLSpanElement | null>>({});
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
+  const pointerDownPosRef = useRef<{ x: number; y: number; ayahN: number } | null>(null);
+  const lastPointerTapTimeRef = useRef<number>(0);
   const prevPageRef = useRef<number>(page);
   const [flipDirection, setFlipDirection] = React.useState<'next' | 'prev' | null>(null);
 
@@ -87,9 +89,12 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     if (selectedAyahGlobalNumber) {
       const targetEl = ayahSpanRefs.current[selectedAyahGlobalNumber];
       if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
+        const timer = window.setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 40);
+        return () => window.clearTimeout(timer);
       }
+      return;
     }
     scrollPaneRef.current?.scrollTo({ top: 0 });
   }, [page, selectedAyahGlobalNumber]);
@@ -170,9 +175,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
       >
         <article
           aria-label={t.quran.mushafPageAria(page)}
-          className={`mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-1 sm:px-8 ${
-            controlsVisible ? 'pb-14' : 'pb-2'
-          }`}
+          className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-1 pb-2 sm:px-8"
         >
           {/* Balanced Connected Uthmani Surah Sections — Strictly RTL */}
           <div
@@ -275,7 +278,31 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                           ref={(el) => {
                             ayahSpanRefs.current[ayah.n] = el;
                           }}
-                          onClick={() => onSelectAyah(ayah)}
+                          onPointerDown={(e) => {
+                            if (e.button !== 0 && e.pointerType === 'mouse') return;
+                            pointerDownPosRef.current = {
+                              x: e.clientX,
+                              y: e.clientY,
+                              ayahN: ayah.n,
+                            };
+                          }}
+                          onPointerUp={(e) => {
+                            const start = pointerDownPosRef.current;
+                            pointerDownPosRef.current = null;
+                            if (!start || start.ayahN !== ayah.n) return;
+                            const dist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+                            if (dist < 12) {
+                              lastPointerTapTimeRef.current = Date.now();
+                              onSelectAyah(ayah);
+                            }
+                          }}
+                          onPointerCancel={() => {
+                            pointerDownPosRef.current = null;
+                          }}
+                          onClick={() => {
+                            if (Date.now() - lastPointerTapTimeRef.current < 400) return;
+                            onSelectAyah(ayah);
+                          }}
                           role="button"
                           tabIndex={0}
                           aria-label={`${localizedSurah} — ${t.quran.ayahLabel(String(ayah.nInSurah))}`}
@@ -285,8 +312,10 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                               onSelectAyah(ayah);
                             }
                           }}
-                          className="selectable-text cursor-pointer rounded-md px-0.5 transition-colors"
+                          className="cursor-pointer rounded-md px-0.5 transition-colors"
                           style={{
+                            touchAction: 'manipulation',
+                            WebkitTapHighlightColor: 'transparent',
                             backgroundColor: isPlaying
                               ? 'var(--accent-soft)'
                               : isSelected

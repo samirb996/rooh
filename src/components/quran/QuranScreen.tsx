@@ -856,12 +856,12 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
             </div>
           )}
 
-          {/* Floating Translucent Bottom Reader Bar (Hidden when Expanded Audio Bar or Selected Ayah Bar is active) */}
+          {/* Docked Non-Overlapping Bottom Reader Bar (Never covers any ayah) */}
           {effectiveControlsVisible && !isExpandedAudioOpen && !selectedAyah && (
             <div
-              className="absolute inset-x-0 bottom-0 z-20 flex h-[50px] items-center justify-between gap-1 border-t px-2 backdrop-blur-md"
+              className="pb-safe flex h-[50px] shrink-0 items-center justify-between gap-1 border-t px-2"
               style={{
-                backgroundColor: 'color-mix(in srgb, var(--bg-surface) 92%, transparent)',
+                backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
               }}
             >

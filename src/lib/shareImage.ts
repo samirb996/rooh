@@ -1,7 +1,17 @@
 import { toArabicIndicDigits } from './dateUtils';
 
-export type ShareCardPalette = 'cream' | 'emerald' | 'night' | 'mihrab';
+export type ShareCardPalette =
+  | 'cream'
+  | 'emerald'
+  | 'night'
+  | 'mihrab'
+  | 'fajr'
+  | 'madinah'
+  | 'kaaba'
+  | 'desert';
 export type ShareCardFormat = 'square' | 'story';
+export type ShareCardTemplate = 'ornate' | 'mihrab' | 'minimal';
+export type ShareCardFontScale = 'sm' | 'md' | 'lg';
 export type ShareCardKind = 'ayah' | 'dhikr' | 'hadith';
 
 export interface RenderIslamicCardOptions {
@@ -11,6 +21,8 @@ export interface RenderIslamicCardOptions {
   sourceText?: string;
   palette: ShareCardPalette;
   format?: ShareCardFormat;
+  template?: ShareCardTemplate;
+  fontScale?: ShareCardFontScale;
   footerLabel?: string;
 }
 
@@ -58,6 +70,38 @@ const PALETTES: Record<
     ornament: '#A67C37',
     text: '#182420',
     meta: '#485E56',
+  },
+  fajr: {
+    bg: '#0E2440',
+    bg2: '#1A3E68',
+    border: '#C9B37E',
+    ornament: '#F2DDA8',
+    text: '#F7FAFF',
+    meta: '#C2D4EC',
+  },
+  madinah: {
+    bg: '#163526',
+    bg2: '#244F3B',
+    border: '#D9BE84',
+    ornament: '#F0D79D',
+    text: '#FBF8F1',
+    meta: '#CFE0D7',
+  },
+  kaaba: {
+    bg: '#0A0A0C',
+    bg2: '#191714',
+    border: '#D4AF37',
+    ornament: '#F0CE6B',
+    text: '#FAF5E8',
+    meta: '#C6B99B',
+  },
+  desert: {
+    bg: '#F5E8D0',
+    bg2: '#E7D4B3',
+    border: '#7A5633',
+    ornament: '#8D5B26',
+    text: '#2B1D12',
+    meta: '#634A34',
   },
 };
 
@@ -124,6 +168,8 @@ export async function renderIslamicCardCanvas(
   }
 
   const format: ShareCardFormat = options.format ?? 'square';
+  const template: ShareCardTemplate = options.template ?? 'ornate';
+  const fontScale: ShareCardFontScale = options.fontScale ?? 'md';
   const width = 1080;
   const paddingX = format === 'story' ? 104 : 110;
   const maxTextWidth = width - paddingX * 2;
@@ -134,11 +180,13 @@ export async function renderIslamicCardCanvas(
   if (!tempCtx) throw new Error('Canvas 2D context unavailable');
 
   const textLen = options.bodyText.length;
-  let fontSize =
+  let baseFontSize =
     textLen > 520 ? 34 : textLen > 350 ? 40 : textLen > 180 ? 46 : format === 'story' ? 58 : 54;
   if (format === 'story' && textLen <= 140) {
-    fontSize = 62;
+    baseFontSize = 62;
   }
+  const scaleFactor = fontScale === 'sm' ? 0.86 : fontScale === 'lg' ? 1.14 : 1;
+  const fontSize = Math.round(baseFontSize * scaleFactor);
   const lineHeight = Math.round(fontSize * 2.05);
 
   tempCtx.direction = 'rtl';
@@ -167,12 +215,19 @@ export async function renderIslamicCardCanvas(
   }
   ctx.fillRect(0, 0, width, height);
 
-  // Mihrab subtle top arch for 'mihrab' and 'emerald' palettes
-  if (options.palette === 'mihrab' || options.palette === 'emerald') {
+  // Subtle ambient center glow for depth
+  const radial = ctx.createRadialGradient(width / 2, height * 0.45, 60, width / 2, height * 0.45, width * 0.65);
+  radial.addColorStop(0, `${colors.ornament}14`);
+  radial.addColorStop(1, 'transparent');
+  ctx.fillStyle = radial;
+  ctx.fillRect(0, 0, width, height);
+
+  // Template-specific decorative architecture
+  if (template === 'mihrab') {
     ctx.save();
     ctx.strokeStyle = colors.border;
-    ctx.globalAlpha = 0.25;
-    ctx.lineWidth = 3;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(86, height - 86);
     ctx.lineTo(86, 260);
@@ -181,30 +236,49 @@ export async function renderIslamicCardCanvas(
     ctx.lineTo(width - 86, height - 86);
     ctx.closePath();
     ctx.stroke();
+
+    ctx.globalAlpha = 0.18;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(106, height - 106);
+    ctx.lineTo(106, 270);
+    ctx.quadraticCurveTo(106, 114, width / 2, 98);
+    ctx.quadraticCurveTo(width - 106, 114, width - 106, 270);
+    ctx.lineTo(width - 106, height - 106);
+    ctx.closePath();
+    ctx.stroke();
     ctx.restore();
-  }
+  } else if (template === 'ornate') {
+    // Double classic Mushaf frame
+    ctx.strokeStyle = colors.border;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(44, 44, width - 88, height - 88);
 
-  // Double classic Mushaf frame
-  ctx.strokeStyle = colors.border;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(44, 44, width - 88, height - 88);
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(58, 58, width - 116, height - 116);
 
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(58, 58, width - 116, height - 116);
-
-  // Corner diamonds
-  const corners = [
-    [44, 44],
-    [width - 44, 44],
-    [44, height - 44],
-    [width - 44, height - 44],
-  ];
-  ctx.fillStyle = colors.ornament;
-  for (const [cx, cy] of corners) {
+    // Corner diamonds
+    const corners = [
+      [44, 44],
+      [width - 44, 44],
+      [44, height - 44],
+      [width - 44, height - 44],
+    ];
+    ctx.fillStyle = colors.ornament;
+    for (const [cx, cy] of corners) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-9, -9, 18, 18);
+      ctx.restore();
+    }
+  } else {
+    // Minimal clean inner hairline
     ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(Math.PI / 4);
-    ctx.fillRect(-9, -9, 18, 18);
+    ctx.strokeStyle = colors.border;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(56, 56, width - 112, height - 112);
     ctx.restore();
   }
 

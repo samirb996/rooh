@@ -188,6 +188,12 @@ export const HomeScreen: React.FC<HomeNavigationActions> = ({
       Icon: Bookmark,
       onClick: onOpenQuranFavorites,
     },
+    {
+      id: 'share',
+      label: locale === 'ar' ? 'شارك التطبيق' : 'Share App',
+      Icon: Share2,
+      onClick: () => setShowShareModal(true),
+    },
   ];
 
   return (
@@ -332,9 +338,9 @@ export const HomeScreen: React.FC<HomeNavigationActions> = ({
           </button>
         </section>
 
-        {/* 2. Five-Icon Quick Access Worship Hub */}
+        {/* 2. Six-Icon Quick Access Worship Hub */}
         <section aria-label={t.home.quickAccessTitle}>
-          <div className="grid grid-cols-5 gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {quickItems.map(({ id, label, Icon, onClick }) => (
               <button
                 key={id}

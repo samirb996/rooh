@@ -4,10 +4,12 @@ import {
   ArrowRight,
   Bed,
   BookOpen,
+  BookOpenText,
   CalendarDays,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Heart,
   Home,
   Minus,
@@ -27,7 +29,10 @@ import type {
   AdhkarCumulativeStats,
   AdhkarDailyRecord,
   AdhkarDataset,
+  EnrichedAyah,
 } from '../../types/domain';
+import { ShareAyahModal } from '../quran/ShareAyahModal';
+import { TafsirModal } from '../quran/TafsirModal';
 import { useAppSettings } from '../../hooks/useAppSettings';
 import { useQuranData } from '../../hooks/useQuranData';
 import { stripLeadingBasmalah } from '../../lib/arabicSearch';
@@ -81,6 +86,10 @@ export const AdhkarScreen: React.FC = () => {
   const [activeDhikrIndex, setActiveDhikrIndex] = useState<number>(0);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [shareCard, setShareCard] = useState<ShareCardInput | null>(null);
+  const [selectedSurahAyah, setSelectedSurahAyah] = useState<EnrichedAyah | null>(null);
+  const [tafsirAyah, setTafsirAyah] = useState<EnrichedAyah | null>(null);
+  const [shareAyah, setShareAyah] = useState<EnrichedAyah | null>(null);
+  const [copiedToast, setCopiedToast] = useState(false);
 
   const [dailyRecord, setDailyRecord] = useState<AdhkarDailyRecord | null>(null);
   const [stats, setStats] = useState<AdhkarCumulativeStats>(DEFAULT_ADHKAR_STATS);
@@ -137,12 +146,17 @@ export const AdhkarScreen: React.FC = () => {
 
   // When selecting a category, start at the first incomplete dhikr (or 0 if all completed)
   useEffect(() => {
+    setSelectedSurahAyah(null);
     if (!activeCategory) return;
     const firstIncomplete = activeCategory.items.findIndex(
       (it) => (dailyRecord?.counts[it.id] ?? 0) < it.count
     );
     setActiveDhikrIndex(firstIncomplete >= 0 ? firstIncomplete : 0);
   }, [selectedCategoryId]);
+
+  useEffect(() => {
+    setSelectedSurahAyah(null);
+  }, [activeDhikrIndex]);
 
   const getLocalizedCategoryCopy = useCallback(
     (cat: AdhkarCategory) => {
@@ -437,18 +451,44 @@ export const AdhkarScreen: React.FC = () => {
                       : undefined;
                     if (matchedSurah) {
                       const showBasmalah = matchedSurah.number !== 1 && matchedSurah.number !== 9;
+                      const revLabel =
+                        matchedSurah.revelationType === 'Medinan'
+                          ? t.quran.revelation.Medinan
+                          : t.quran.revelation.Meccan;
                       return (
                         <div dir="rtl" className="space-y-3 text-right">
                           <div
-                            className="rounded-xl border px-3 py-1.5 text-center font-quran text-lg"
+                            className="flex items-center justify-between rounded-xl border px-3.5 py-2 text-center"
                             style={{
                               backgroundColor: 'var(--bg-subtle)',
-                              borderColor: 'var(--border-subtle)',
-                              color: 'var(--text-primary)',
+                              borderColor: 'var(--border-strong)',
                             }}
                           >
-                            {matchedSurah.name}
+                            <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                              {revLabel}
+                            </span>
+                            <span
+                              className="font-quran text-lg"
+                              style={{ color: 'var(--text-primary)' }}
+                            >
+                              {matchedSurah.name}
+                            </span>
+                            <span
+                              className="tabular-nums text-[11px]"
+                              style={{ color: 'var(--text-secondary)' }}
+                            >
+                              {formatNum(matchedSurah.ayahs.length)}{' '}
+                              {isRtl ? 'آية' : 'ayahs'}
+                            </span>
                           </div>
+                          <p
+                            className="text-center text-[11px]"
+                            style={{ color: 'var(--text-muted)' }}
+                          >
+                            {isRtl
+                              ? 'انقر على أي آية للتفسير أو النسخ أو المشاركة كصورة'
+                              : 'Tap any ayah for Tafsir, copy, or image share'}
+                          </p>
                           {showBasmalah && (
                             <p
                               className="text-center font-quran"
@@ -461,24 +501,63 @@ export const AdhkarScreen: React.FC = () => {
                             </p>
                           )}
                           <div
-                            className="selectable-text text-justify font-quran"
+                            className="text-justify font-quran"
                             style={{
                               fontSize: `${settings.adhkarFontSize}px`,
-                              lineHeight: 2.1,
+                              lineHeight: 2.15,
                               color: 'var(--text-primary)',
                             }}
                           >
-                            {matchedSurah.ayahs.map((a) => (
-                              <span key={a.n}>
-                                {stripLeadingBasmalah(matchedSurah.number, a.nInSurah, a.text)}{' '}
+                            {matchedSurah.ayahs.map((a) => {
+                              const enriched: EnrichedAyah = {
+                                ...a,
+                                surahNumber: matchedSurah.number,
+                                surahName: matchedSurah.name,
+                                surahEnglishName: matchedSurah.englishName,
+                                revelationType: matchedSurah.revelationType,
+                              };
+                              const isSelected = selectedSurahAyah?.n === a.n;
+                              return (
                                 <span
-                                  className="inline-block whitespace-nowrap px-0.5 text-[0.76em] select-none"
-                                  style={{ color: 'var(--gold-ornament)' }}
+                                  key={a.n}
+                                  role="button"
+                                  tabIndex={0}
+                                  onClick={() =>
+                                    setSelectedSurahAyah((prev) =>
+                                      prev?.n === a.n ? null : enriched
+                                    )
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault();
+                                      setSelectedSurahAyah((prev) =>
+                                        prev?.n === a.n ? null : enriched
+                                      );
+                                    }
+                                  }}
+                                  className="cursor-pointer rounded-md px-0.5 transition-colors"
+                                  style={{
+                                    touchAction: 'manipulation',
+                                    WebkitTapHighlightColor: 'transparent',
+                                    backgroundColor: isSelected
+                                      ? 'var(--gold-soft)'
+                                      : 'transparent',
+                                  }}
                                 >
-                                  ﴿{toArabicIndicDigits(a.nInSurah)}﴾
-                                </span>{' '}
-                              </span>
-                            ))}
+                                  {stripLeadingBasmalah(
+                                    matchedSurah.number,
+                                    a.nInSurah,
+                                    a.text
+                                  )}{' '}
+                                  <span
+                                    className="inline-block whitespace-nowrap px-0.5 text-[0.76em] select-none"
+                                    style={{ color: 'var(--gold-ornament)' }}
+                                  >
+                                    ﴿{toArabicIndicDigits(a.nInSurah)}﴾
+                                  </span>{' '}
+                                </span>
+                              );
+                            })}
                           </div>
                         </div>
                       );
@@ -512,6 +591,84 @@ export const AdhkarScreen: React.FC = () => {
                   </p>
                 </article>
               </div>
+
+              {/* Interactive Ayah Action Bar when an Ayah inside a Surah is tapped */}
+              {selectedSurahAyah && (
+                <div
+                  className="shrink-0 border-t px-3 py-2"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-strong)',
+                  }}
+                >
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
+                      {selectedSurahAyah.surahName} · {formatNum(selectedSurahAyah.nInSurah)}
+                      {copiedToast ? (isRtl ? ' — تم النسخ ✓' : ' — Copied ✓') : ''}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSurahAyah(null)}
+                      className="flex h-6 w-6 items-center justify-center rounded-lg"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTafsirAyah(selectedSurahAyah);
+                        setSelectedSurahAyah(null);
+                      }}
+                      className="smooth-press flex min-h-[36px] items-center justify-center gap-1 rounded-xl border text-xs font-bold"
+                      style={{
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent)',
+                        color: 'var(--accent)',
+                      }}
+                    >
+                      <BookOpenText className="h-3.5 w-3.5" />
+                      <span>{isRtl ? 'تفسير' : 'Tafsir'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const text = `${stripLeadingBasmalah(selectedSurahAyah.surahNumber, selectedSurahAyah.nInSurah, selectedSurahAyah.text)} ﴿${toArabicIndicDigits(selectedSurahAyah.nInSurah)}﴾ [${selectedSurahAyah.surahName}]`;
+                        await navigator.clipboard?.writeText(text).catch(() => {});
+                        setCopiedToast(true);
+                        window.setTimeout(() => setCopiedToast(false), 1800);
+                      }}
+                      className="smooth-press flex min-h-[36px] items-center justify-center gap-1 rounded-xl border text-xs font-bold"
+                      style={{
+                        backgroundColor: 'var(--bg-subtle)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                      }}
+                    >
+                      <Copy className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                      <span>{isRtl ? 'نسخ' : 'Copy'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShareAyah(selectedSurahAyah);
+                        setSelectedSurahAyah(null);
+                      }}
+                      className="smooth-press flex min-h-[36px] items-center justify-center gap-1 rounded-xl border text-xs font-bold"
+                      style={{
+                        backgroundColor: 'var(--bg-subtle)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                      }}
+                    >
+                      <Share2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                      <span>{isRtl ? 'مشاركة كصورة' : 'Share'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {/* Pinned Bottom Action & Prev/Next Page Controls */}
               <div
@@ -637,6 +794,29 @@ export const AdhkarScreen: React.FC = () => {
         })()}
 
         <ShareIslamicCardModal card={shareCard} onClose={() => setShareCard(null)} />
+        <ShareAyahModal ayah={shareAyah} onClose={() => setShareAyah(null)} />
+        <TafsirModal
+          ayah={tafsirAyah}
+          onClose={() => setTafsirAyah(null)}
+          onStepAyah={(delta) => {
+            if (!tafsirAyah) return;
+            const targetGlobal = tafsirAyah.n + delta;
+            if (targetGlobal < 1 || targetGlobal > 6236) return;
+            for (const surah of surahs) {
+              const match = surah.ayahs.find((a) => a.n === targetGlobal);
+              if (match) {
+                setTafsirAyah({
+                  ...match,
+                  surahNumber: surah.number,
+                  surahName: surah.name,
+                  surahEnglishName: surah.englishName,
+                  revelationType: surah.revelationType,
+                });
+                return;
+              }
+            }
+          }}
+        />
       </div>
     );
   }

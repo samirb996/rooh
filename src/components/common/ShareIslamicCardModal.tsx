@@ -3,9 +3,11 @@ import { Download, RectangleVertical, Share2, Square, X } from 'lucide-react';
 import { useAppSettings } from '../../hooks/useAppSettings';
 import {
   renderIslamicCardCanvas,
+  type ShareCardFontScale,
   type ShareCardFormat,
   type ShareCardKind,
   type ShareCardPalette,
+  type ShareCardTemplate,
 } from '../../lib/shareImage';
 
 export interface ShareCardInput {
@@ -28,16 +30,34 @@ const PALETTE_OPTIONS: Array<{
   en: string;
   swatch: string;
 }> = [
-  { id: 'cream', ar: 'أندلسي', en: 'Andalusi', swatch: '#FAF6EE' },
   { id: 'emerald', ar: 'زمردي مكي', en: 'Makkah', swatch: '#0D4A3A' },
+  { id: 'cream', ar: 'أندلسي', en: 'Andalusi', swatch: '#FAF6EE' },
   { id: 'night', ar: 'ليلي مذهب', en: 'Night Gold', swatch: '#111715' },
-  { id: 'mihrab', ar: 'محراب عاجي', en: 'Mihrab', swatch: '#EAE2D0' },
+  { id: 'mihrab', ar: 'عاجي', en: 'Ivory', swatch: '#EAE2D0' },
+  { id: 'fajr', ar: 'فجري', en: 'Fajr Blue', swatch: '#1A3E68' },
+  { id: 'madinah', ar: 'مدني', en: 'Madinah', swatch: '#244F3B' },
+  { id: 'kaaba', ar: 'كسوة', en: 'Kiswah', swatch: '#191714' },
+  { id: 'desert', ar: 'رقّ مخطوط', en: 'Parchment', swatch: '#E7D4B3' },
+];
+
+const TEMPLATE_OPTIONS: Array<{ id: ShareCardTemplate; ar: string; en: string }> = [
+  { id: 'ornate', ar: 'زخرفي مذهب', en: 'Ornate' },
+  { id: 'mihrab', ar: 'قوس محراب', en: 'Mihrab' },
+  { id: 'minimal', ar: 'مخطوطة هادئة', en: 'Minimal' },
+];
+
+const FONT_SCALE_OPTIONS: Array<{ id: ShareCardFontScale; ar: string; en: string }> = [
+  { id: 'sm', ar: 'أ-', en: 'A-' },
+  { id: 'md', ar: 'عادي', en: 'Med' },
+  { id: 'lg', ar: 'أ+', en: 'A+' },
 ];
 
 export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({ card, onClose }) => {
   const { locale, t } = useAppSettings();
   const [palette, setPalette] = useState<ShareCardPalette>('emerald');
   const [format, setFormat] = useState<ShareCardFormat>('square');
+  const [template, setTemplate] = useState<ShareCardTemplate>('ornate');
+  const [fontScale, setFontScale] = useState<ShareCardFontScale>('md');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [canvasBlob, setCanvasBlob] = useState<Blob | null>(null);
   const [statusKey, setStatusKey] = useState<'renderError' | 'savedSuccess' | null>(null);
@@ -55,6 +75,8 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({ ca
       sourceText: card.sourceText,
       palette,
       format,
+      template,
+      fontScale,
       footerLabel: card.footerLabel ?? 'رووح · rooh.samirb.com',
     })
       .then((canvas) => {
@@ -74,7 +96,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({ ca
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [card, palette, format]);
+  }, [card, palette, format, template, fontScale]);
 
   if (!card) return null;
 
@@ -185,7 +207,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({ ca
           borderColor: 'var(--border-subtle)',
         }}
       >
-        {/* Format Toggle: Square (1:1) vs Story (9:16) */}
+        {/* Format Toggle: Square Post (1:1) vs Story / Reels (9:16) */}
         <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
@@ -198,7 +220,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({ ca
             }}
           >
             <Square className="h-3.5 w-3.5" />
-            <span>{locale === 'ar' ? 'منشور مربع (1:1)' : 'Square (1:1)'}</span>
+            <span>{locale === 'ar' ? 'بوست مربع (1:1)' : 'Square Post (1:1)'}</span>
           </button>
 
           <button
@@ -212,11 +234,56 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({ ca
             }}
           >
             <RectangleVertical className="h-3.5 w-3.5" />
-            <span>{locale === 'ar' ? 'مقاس ستوري (9:16)' : 'Story (9:16)'}</span>
+            <span>{locale === 'ar' ? 'ستوري / ريلز (9:16)' : 'Story / Reels (9:16)'}</span>
           </button>
         </div>
 
-        {/* 4 Islamic Design Themes */}
+        {/* Frame Template & Font Size Row */}
+        <div className="flex items-center gap-1.5">
+          <div className="grid flex-1 grid-cols-3 gap-1">
+            {TEMPLATE_OPTIONS.map((tpl) => {
+              const active = template === tpl.id;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => setTemplate(tpl.id)}
+                  className="smooth-press flex min-h-[34px] items-center justify-center rounded-xl border px-1.5 text-[11px] font-bold"
+                  style={{
+                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-subtle)',
+                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                    color: active ? 'var(--accent)' : 'var(--text-primary)',
+                  }}
+                >
+                  {locale === 'ar' ? tpl.ar : tpl.en}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            {FONT_SCALE_OPTIONS.map((fs) => {
+              const active = fontScale === fs.id;
+              return (
+                <button
+                  key={fs.id}
+                  type="button"
+                  onClick={() => setFontScale(fs.id)}
+                  className="smooth-press flex min-h-[34px] min-w-[34px] items-center justify-center rounded-xl border px-1.5 text-[11px] font-bold"
+                  style={{
+                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-subtle)',
+                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                    color: active ? 'var(--accent)' : 'var(--text-primary)',
+                  }}
+                >
+                  {locale === 'ar' ? fs.ar : fs.en}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 8 Islamic Design Themes */}
         <div className="grid grid-cols-4 gap-1.5">
           {PALETTE_OPTIONS.map((p) => {
             const active = palette === p.id;

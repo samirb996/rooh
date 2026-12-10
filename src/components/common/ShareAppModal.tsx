@@ -1,6 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, Download, Heart, QrCode, Share2, X } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Heart,
+  MessageCircle,
+  QrCode,
+  Send,
+  Share2,
+  X,
+} from 'lucide-react';
 import { useAppSettings } from '../../hooks/useAppSettings';
 
 interface ShareAppModalProps {
@@ -183,12 +194,78 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
             </span>
           </div>
 
-          {/* Action Buttons */}
+          {/* Direct Social Media Shortcuts */}
           <div className="space-y-2 pb-safe">
+            <p className="text-xs font-bold" style={{ color: 'var(--text-secondary)' }}>
+              {locale === 'ar' ? 'اختصارات المشاركة السريعة:' : 'Quick Share Shortcuts:'}
+            </p>
+
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
+                style={{
+                  backgroundColor: '#128C7E',
+                  borderColor: '#0E7569',
+                  color: '#FFFFFF',
+                }}
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" />
+                <span>{locale === 'ar' ? 'واتساب' : 'WhatsApp'}</span>
+              </a>
+
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(APP_SHARE_URL)}&text=${encodeURIComponent(shareText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
+                style={{
+                  backgroundColor: '#0088CC',
+                  borderColor: '#0072AB',
+                  color: '#FFFFFF',
+                }}
+              >
+                <Send className="h-4 w-4 shrink-0" />
+                <span>{locale === 'ar' ? 'تيليجرام' : 'Telegram'}</span>
+              </a>
+
+              <a
+                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                <span>{locale === 'ar' ? 'منصة X (تويتر)' : 'X / Twitter'}</span>
+              </a>
+
+              <a
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(APP_SHARE_URL)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                <span>{locale === 'ar' ? 'فيسبوك' : 'Facebook'}</span>
+              </a>
+            </div>
+
             <button
               type="button"
               onClick={handleNativeShare}
-              className="smooth-press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl text-sm font-bold"
+              className="smooth-press flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl text-sm font-bold"
               style={{
                 backgroundColor: 'var(--accent)',
                 color: 'var(--accent-text)',
@@ -196,9 +273,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
             >
               <Share2 className="h-4 w-4" />
               <span>
-                {locale === 'ar'
-                  ? 'مشاركة عبر واتساب والمنصات'
-                  : 'Share via WhatsApp & Apps'}
+                {locale === 'ar' ? 'مشاركة عبر تطبيقات الجهاز' : 'Share via Device Apps'}
               </span>
             </button>
 
