@@ -18,7 +18,7 @@ const EXCLUDED_NAMES = new Set([
   'github-release',
   '.git',
   '.aistudio',
-  'package-lock.json',
+  'bun.lock',
 ]);
 
 function copyClean(src, dest) {
