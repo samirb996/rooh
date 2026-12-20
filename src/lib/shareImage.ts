@@ -9,9 +9,10 @@ export type ShareCardPalette =
   | 'madinah'
   | 'kaaba'
   | 'desert';
-export type ShareCardFormat = 'square' | 'story';
-export type ShareCardTemplate = 'ornate' | 'mihrab' | 'minimal';
-export type ShareCardFontScale = 'sm' | 'md' | 'lg';
+export type ShareCardFormat = 'square' | 'story' | 'portrait';
+export type ShareCardTemplate = 'ornate' | 'mihrab' | 'geometric' | 'minimal';
+export type ShareCardFontScale = 'sm' | 'md' | 'lg' | 'xl';
+export type ShareCardTextAlign = 'center' | 'right';
 export type ShareCardKind = 'ayah' | 'dhikr' | 'hadith';
 
 export interface RenderIslamicCardOptions {
@@ -23,6 +24,10 @@ export interface RenderIslamicCardOptions {
   format?: ShareCardFormat;
   template?: ShareCardTemplate;
   fontScale?: ShareCardFontScale;
+  textAlign?: ShareCardTextAlign;
+  showHeader?: boolean;
+  showFooter?: boolean;
+  showBasmalah?: boolean;
   footerLabel?: string;
 }
 
@@ -106,7 +111,10 @@ const PALETTES: Record<
 };
 
 function wrapRtlLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const paragraphs = text.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  const paragraphs = text
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   const lines: string[] = [];
 
   for (const para of paragraphs) {
@@ -139,7 +147,6 @@ function drawIslamicOrnamentHeader(
   ctx.fillStyle = color;
   ctx.lineWidth = 2;
 
-  // 8-pointed Rub' el-Hizb emblem
   ctx.translate(cx, y);
   ctx.strokeRect(-14, -14, 28, 28);
   ctx.save();
@@ -152,16 +159,43 @@ function drawIslamicOrnamentHeader(
   ctx.restore();
 }
 
+function drawGeometricLattice(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  color: string
+) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = 0.08;
+  ctx.lineWidth = 1.5;
+  const step = 120;
+  for (let y = step / 2; y < height; y += step) {
+    for (let x = step / 2; x < width; x += step) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeRect(-22, -22, 44, 44);
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeRect(-22, -22, 44, 44);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
 /**
- * Renders a high-resolution ornamental Islamic card (Ayah, Dhikr, Dua, or Hadith)
- * locally on HTML5 Canvas in Square (1080x1080) or Story (1080x1920) format.
+ * Renders a high-resolution ornamental Islamic card (Ayah/Multi-Ayah, Dhikr, Dua, or Hadith)
+ * locally on HTML5 Canvas in Square (1080x1080), Portrait (1080x1350), or Story/Reels (1080x1920).
  */
 export async function renderIslamicCardCanvas(
   options: RenderIslamicCardOptions
 ): Promise<HTMLCanvasElement> {
   if (typeof document !== 'undefined' && 'fonts' in document) {
     try {
-      await document.fonts.ready;
+      await Promise.race([
+        document.fonts.ready,
+        new Promise((resolve) => setTimeout(resolve, 600)),
+      ]);
     } catch {
       // Continue if font readiness check fails
     }
@@ -170,6 +204,11 @@ export async function renderIslamicCardCanvas(
   const format: ShareCardFormat = options.format ?? 'square';
   const template: ShareCardTemplate = options.template ?? 'ornate';
   const fontScale: ShareCardFontScale = options.fontScale ?? 'md';
+  const textAlign: ShareCardTextAlign = options.textAlign ?? 'center';
+  const showHeader = options.showHeader !== false;
+  const showFooter = options.showFooter !== false;
+  const showBasmalah = Boolean(options.showBasmalah);
+
   const width = 1080;
   const paddingX = format === 'story' ? 104 : 110;
   const maxTextWidth = width - paddingX * 2;
@@ -181,22 +220,64 @@ export async function renderIslamicCardCanvas(
 
   const textLen = options.bodyText.length;
   let baseFontSize =
-    textLen > 520 ? 34 : textLen > 350 ? 40 : textLen > 180 ? 46 : format === 'story' ? 58 : 54;
-  if (format === 'story' && textLen <= 140) {
+    textLen > 950
+      ? 28
+      : textLen > 680
+        ? 32
+        : textLen > 450
+          ? 36
+          : textLen > 260
+            ? 42
+            : textLen > 140
+              ? 48
+              : format === 'story'
+                ? 58
+                : 54;
+  if (format === 'story' && textLen <= 120) {
     baseFontSize = 62;
   }
-  const scaleFactor = fontScale === 'sm' ? 0.86 : fontScale === 'lg' ? 1.14 : 1;
-  const fontSize = Math.round(baseFontSize * scaleFactor);
-  const lineHeight = Math.round(fontSize * 2.05);
+  const scaleFactor =
+    fontScale === 'sm' ? 0.84 : fontScale === 'lg' ? 1.14 : fontScale === 'xl' ? 1.28 : 1;
+
+  let fontSize = Math.max(24, Math.round(baseFontSize * scaleFactor));
+  let lineHeight = Math.round(fontSize * 2.02);
 
   tempCtx.direction = 'rtl';
   tempCtx.font = `400 ${fontSize}px "Amiri Quran", serif`;
-  const lines = wrapRtlLines(tempCtx, options.bodyText, maxTextWidth);
+  let lines = wrapRtlLines(tempCtx, options.bodyText, maxTextWidth);
 
-  const headerHeight = format === 'story' ? 320 : 210;
-  const footerHeight = format === 'story' ? 300 : 190;
-  const minHeight = format === 'story' ? 1920 : 1080;
-  const height = Math.max(minHeight, headerHeight + lines.length * lineHeight + footerHeight);
+  const headerHeight = showHeader
+    ? format === 'story'
+      ? 310
+      : 215
+    : format === 'story'
+      ? 140
+      : 100;
+  const basmalahSpace = showBasmalah ? Math.round(fontSize * 1.9) : 0;
+  const footerHeight = showFooter
+    ? format === 'story'
+      ? 270
+      : 175
+    : format === 'story'
+      ? 130
+      : 95;
+  const targetHeight = format === 'story' ? 1920 : format === 'portrait' ? 1350 : 1080;
+
+  // Gently auto-fit font slightly if multi-ayah text barely exceeds target ratio
+  while (
+    headerHeight + basmalahSpace + lines.length * lineHeight + footerHeight > targetHeight &&
+    fontSize > 26
+  ) {
+    fontSize -= 2;
+    lineHeight = Math.round(fontSize * 1.96);
+    tempCtx.font = `400 ${fontSize}px "Amiri Quran", serif`;
+    lines = wrapRtlLines(tempCtx, options.bodyText, maxTextWidth);
+  }
+
+  const height = Math.max(
+    targetHeight,
+    headerHeight + basmalahSpace + lines.length * lineHeight + footerHeight
+  );
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -204,7 +285,7 @@ export async function renderIslamicCardCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-  // Background (solid or rich diagonal gradient)
+  // Background
   if (colors.bg2) {
     const grad = ctx.createLinearGradient(0, 0, width, height);
     grad.addColorStop(0, colors.bg);
@@ -215,41 +296,57 @@ export async function renderIslamicCardCanvas(
   }
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle ambient center glow for depth
-  const radial = ctx.createRadialGradient(width / 2, height * 0.45, 60, width / 2, height * 0.45, width * 0.65);
-  radial.addColorStop(0, `${colors.ornament}14`);
+  // Subtle ambient center glow
+  const radial = ctx.createRadialGradient(
+    width / 2,
+    height * 0.45,
+    60,
+    width / 2,
+    height * 0.45,
+    width * 0.65
+  );
+  radial.addColorStop(0, `${colors.ornament}18`);
   radial.addColorStop(1, 'transparent');
   ctx.fillStyle = radial;
   ctx.fillRect(0, 0, width, height);
 
-  // Template-specific decorative architecture
-  if (template === 'mihrab') {
+  // Template architecture
+  if (template === 'geometric') {
+    drawGeometricLattice(ctx, width, height, colors.ornament);
+    ctx.strokeStyle = colors.border;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(48, 48, width - 96, height - 96);
+    ctx.save();
+    ctx.globalAlpha = 0.4;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(64, 64, width - 128, height - 128);
+    ctx.restore();
+  } else if (template === 'mihrab') {
     ctx.save();
     ctx.strokeStyle = colors.border;
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = 0.5;
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(86, height - 86);
-    ctx.lineTo(86, 260);
-    ctx.quadraticCurveTo(86, 90, width / 2, 74);
-    ctx.quadraticCurveTo(width - 86, 90, width - 86, 260);
-    ctx.lineTo(width - 86, height - 86);
+    ctx.moveTo(82, height - 82);
+    ctx.lineTo(82, 255);
+    ctx.quadraticCurveTo(82, 86, width / 2, 70);
+    ctx.quadraticCurveTo(width - 82, 86, width - 82, 255);
+    ctx.lineTo(width - 82, height - 82);
     ctx.closePath();
     ctx.stroke();
 
-    ctx.globalAlpha = 0.18;
+    ctx.globalAlpha = 0.22;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(106, height - 106);
-    ctx.lineTo(106, 270);
-    ctx.quadraticCurveTo(106, 114, width / 2, 98);
-    ctx.quadraticCurveTo(width - 106, 114, width - 106, 270);
-    ctx.lineTo(width - 106, height - 106);
+    ctx.moveTo(102, height - 102);
+    ctx.lineTo(102, 265);
+    ctx.quadraticCurveTo(102, 110, width / 2, 94);
+    ctx.quadraticCurveTo(width - 102, 110, width - 102, 265);
+    ctx.lineTo(width - 102, height - 102);
     ctx.closePath();
     ctx.stroke();
     ctx.restore();
   } else if (template === 'ornate') {
-    // Double classic Mushaf frame
     ctx.strokeStyle = colors.border;
     ctx.lineWidth = 3;
     ctx.strokeRect(44, 44, width - 88, height - 88);
@@ -257,7 +354,6 @@ export async function renderIslamicCardCanvas(
     ctx.lineWidth = 1.2;
     ctx.strokeRect(58, 58, width - 116, height - 116);
 
-    // Corner diamonds
     const corners = [
       [44, 44],
       [width - 44, 44],
@@ -273,7 +369,6 @@ export async function renderIslamicCardCanvas(
       ctx.restore();
     }
   } else {
-    // Minimal clean inner hairline
     ctx.save();
     ctx.strokeStyle = colors.border;
     ctx.globalAlpha = 0.35;
@@ -282,50 +377,67 @@ export async function renderIslamicCardCanvas(
     ctx.restore();
   }
 
-  // Top ornamental emblem & Title
-  const emblemY = format === 'story' ? 180 : 108;
-  drawIslamicOrnamentHeader(ctx, width / 2, emblemY, colors.ornament);
+  // Header
+  if (showHeader) {
+    const emblemY = format === 'story' ? 175 : 108;
+    drawIslamicOrnamentHeader(ctx, width / 2, emblemY, colors.ornament);
 
-  const titleY = format === 'story' ? 254 : 168;
-  ctx.textAlign = 'center';
-  ctx.fillStyle = colors.ornament;
-  ctx.font = '700 34px "IBM Plex Sans Arabic", sans-serif';
-  ctx.fillText(options.title, width / 2, titleY);
+    const titleY = format === 'story' ? 248 : 168;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = colors.ornament;
+    ctx.font = '700 34px "IBM Plex Sans Arabic", sans-serif';
+    ctx.fillText(options.title, width / 2, titleY);
 
-  // Decorative separator line
-  ctx.strokeStyle = colors.border;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(width / 2 - 160, titleY + 28);
-  ctx.lineTo(width / 2 + 160, titleY + 28);
-  ctx.stroke();
+    ctx.strokeStyle = colors.border;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(width / 2 - 160, titleY + 28);
+    ctx.lineTo(width / 2 + 160, titleY + 28);
+    ctx.stroke();
+  }
 
-  // Body Lines (Always RTL Arabic script)
-  ctx.direction = 'rtl';
-  ctx.fillStyle = colors.text;
-  ctx.font = `400 ${fontSize}px "Amiri Quran", serif`;
-  const textBlockHeight = lines.length * lineHeight;
+  // Body Text Block
+  const textBlockHeight = basmalahSpace + lines.length * lineHeight;
   const availableBody = height - headerHeight - footerHeight;
-  const startY =
+  let cursorY =
     headerHeight +
     Math.max(lineHeight * 0.72, (availableBody - textBlockHeight) / 2 + lineHeight * 0.68);
 
+  if (showBasmalah) {
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = colors.ornament;
+    ctx.font = `400 ${Math.max(26, fontSize - 4)}px "Amiri Quran", serif`;
+    ctx.fillText('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', width / 2, cursorY);
+    cursorY += basmalahSpace;
+  }
+
+  ctx.direction = 'rtl';
+  ctx.textAlign = textAlign;
+  ctx.fillStyle = colors.text;
+  ctx.font = `400 ${fontSize}px "Amiri Quran", serif`;
+  const textX = textAlign === 'right' ? width - paddingX : width / 2;
+
   lines.forEach((line, i) => {
-    ctx.fillText(line, width / 2, startY + i * lineHeight);
+    ctx.fillText(line, textX, cursorY + i * lineHeight);
   });
 
   // Optional Source line above footer
-  if (options.sourceText) {
+  if (options.sourceText && showFooter) {
+    ctx.textAlign = 'center';
     ctx.fillStyle = colors.ornament;
     ctx.font = '600 24px "IBM Plex Sans Arabic", sans-serif';
-    ctx.fillText(options.sourceText, width / 2, height - (format === 'story' ? 180 : 128));
+    ctx.fillText(options.sourceText, width / 2, height - (format === 'story' ? 176 : 124));
   }
 
   // Footer Brand & Domain
-  ctx.fillStyle = colors.meta;
-  ctx.font = '500 25px "IBM Plex Sans Arabic", sans-serif';
-  const footerLabel = options.footerLabel ?? 'رووح · rooh.samirb.com';
-  ctx.fillText(footerLabel, width / 2, height - (format === 'story' ? 116 : 80));
+  if (showFooter) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = colors.meta;
+    ctx.font = '500 25px "IBM Plex Sans Arabic", sans-serif';
+    const footerLabel = options.footerLabel ?? 'رووح · rooh.samirb.com';
+    ctx.fillText(footerLabel, width / 2, height - (format === 'story' ? 112 : 76));
+  }
 
   return canvas;
 }

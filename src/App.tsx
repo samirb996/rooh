@@ -10,6 +10,13 @@ import {
   updatePersistentNextPrayerNotification,
 } from './lib/notificationEngine';
 import { applyAppUpdateReload, subscribePwaUpdate } from './lib/pwaUpdater';
+import {
+  BACK_PRIORITY,
+  dispatchBackAction,
+  ensureHistoryDepth,
+  syncHistoryDepthFromBrowser,
+  useBackHandler,
+} from './lib/backNavigation';
 import { resolveLocalizedLocation } from './i18n';
 import {
   buildSeoPath,
@@ -67,10 +74,8 @@ function AppContent() {
   const [prayerOpenCityModal, setPrayerOpenCityModal] = useState<boolean>(false);
 
   const isPopStateSyncRef = useRef(false);
-  const activeTabRef = useRef<MainTab>(activeTab);
-  activeTabRef.current = activeTab;
-  const [showExitConfirm, setShowExitConfirm] = useState(false);
-  const [exitFallbackHint, setExitFallbackHint] = useState(false);
+  const exitToastTimerRef = useRef<number | null>(null);
+  const [showExitToast, setShowExitToast] = useState(false);
   const [updateBannerVisible, setUpdateBannerVisible] = useState(false);
   const [showNotifPrompt, setShowNotifPrompt] = useState(false);
 
@@ -156,67 +161,97 @@ function AppContent() {
     setPrayerOpenCityModal(false);
   }, []);
 
-  // 2-Step Native-Style Hardware Back Strategy:
-  // Step 1: From ANY inner tab/page (Quran, Adhkar, Tasbih, Prayer, Settings), Back returns directly to Home in 1 tap.
-  // Step 2: From Home, Back opens the Exit Confirmation (without re-pushing the guard), so a 2nd Back press exits cleanly.
+  // Register Notification onboarding modal in Back stack
+  useBackHandler(showNotifPrompt, handleDismissNotifPrompt, BACK_PRIORITY.MODAL);
+
+  // Register Settings sub-navigation (returns to previousTab) & non-Home main tabs (return to Home)
+  useBackHandler(
+    activeTab === 'settings',
+    () => {
+      setActiveTab(previousTab !== 'settings' ? previousTab : 'home');
+    },
+    BACK_PRIORITY.SUBSCREEN
+  );
+
+  useBackHandler(
+    activeTab !== 'home' && activeTab !== 'settings',
+    () => {
+      setIsQuranImmersive(false);
+      setActiveTab('home');
+    },
+    BACK_PRIORITY.TAB
+  );
+
+  // Best-Practice Hierarchical Hardware Back + Double-Back-to-Exit Toast + Escape Key
   useEffect(() => {
     if (typeof window === 'undefined' || !window.history) return;
     try {
-      if (!window.history.state?.roohExitGuard) {
-        window.history.replaceState({ roohBase: true }, '', window.location.href);
-        window.history.pushState({ roohExitGuard: true }, '', window.location.href);
+      // Tag the initial entry as depth 0 without synthetic un-activated pushState
+      if (typeof window.history.state?.roohDepth !== 'number') {
+        window.history.replaceState(
+          { ...(window.history.state || {}), roohDepth: 0 },
+          '',
+          window.location.href
+        );
       }
+      syncHistoryDepthFromBrowser();
     } catch {
       // Ignore history API restrictions
     }
 
+    // On first user gesture on Home, arm a single exit-guard entry so pressing Back once shows the exit toast
+    const armExitGuardOnGesture = () => {
+      if (syncHistoryDepthFromBrowser() === 0) {
+        ensureHistoryDepth(1);
+      }
+    };
+
     const onPopState = () => {
-      if (activeTabRef.current !== 'home') {
-        // Step 1: Return directly to Home dashboard and re-arm the exit guard
-        setIsQuranImmersive(false);
-        setActiveTab('home');
-        try {
-          window.history.pushState({ roohExitGuard: true }, '', window.location.href);
-        } catch {
-          // Ignore
+      syncHistoryDepthFromBrowser();
+
+      // 1. Let the highest-priority open Modal / Selection Bar / Sub-screen / Tab handle Back first
+      const consumed = dispatchBackAction(0);
+      if (consumed) {
+        if (exitToastTimerRef.current !== null) {
+          window.clearTimeout(exitToastTimerRef.current);
+          exitToastTimerRef.current = null;
         }
+        setShowExitToast(false);
         return;
       }
 
-      // Step 2: Already on Home -> open Exit Confirmation without re-arming guard
-      setExitFallbackHint(false);
-      setShowExitConfirm(true);
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  const handleCancelExit = useCallback(() => {
-    setShowExitConfirm(false);
-    setExitFallbackHint(false);
-    try {
-      if (!window.history.state?.roohExitGuard) {
-        window.history.pushState({ roohExitGuard: true }, '', window.location.href);
+      // 2. At Home root with nothing open: Double-Back-to-Exit Toast (2.2s window)
+      // Do NOT push a guard during the 2.2s window so a 2nd Back press exits natively!
+      setShowExitToast(true);
+      if (exitToastTimerRef.current !== null) {
+        window.clearTimeout(exitToastTimerRef.current);
       }
-    } catch {
-      // Ignore
-    }
-  }, []);
+      exitToastTimerRef.current = window.setTimeout(() => {
+        exitToastTimerRef.current = null;
+        setShowExitToast(false);
+      }, 2200);
+    };
 
-  const handleConfirmExit = useCallback(() => {
-    try {
-      window.open('', '_self');
-      window.close();
-    } catch {
-      // Ignore
-    }
-    try {
-      window.history.back();
-    } catch {
-      // Ignore
-    }
-    // Mobile Chrome PWAs block JS window.close() for security; keep guard unpushed so 1 hardware Back press exits immediately
-    setExitFallbackHint(true);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        const handled = dispatchBackAction(BACK_PRIORITY.SELECTION);
+        if (handled) {
+          e.preventDefault();
+        }
+      }
+    };
+
+    window.addEventListener('pointerdown', armExitGuardOnGesture, { once: true, passive: true });
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', armExitGuardOnGesture);
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('keydown', onKeyDown);
+      if (exitToastTimerRef.current !== null) {
+        window.clearTimeout(exitToastTimerRef.current);
+      }
+    };
   }, []);
 
   // Derive active clean path + SEO section for History & <head> tags
@@ -247,7 +282,11 @@ function AppContent() {
         : canonicalPath;
       const currentFull = `${window.location.pathname}${window.location.search}`;
       if (currentFull !== nextUrl) {
-        window.history.replaceState({ roohExitGuard: true, path: canonicalPath }, '', nextUrl);
+        const preservedState =
+          window.history.state && typeof window.history.state === 'object'
+            ? { ...window.history.state, path: canonicalPath }
+            : { roohDepth: syncHistoryDepthFromBrowser(), path: canonicalPath };
+        window.history.replaceState(preservedState, '', nextUrl);
       }
     } catch {
       // Ignore history API restrictions in sandboxed environments
@@ -463,65 +502,21 @@ function AppContent() {
         </div>
       )}
 
-      {/* Hardware Back Button Exit Confirmation Modal */}
-      {showExitConfirm && (
+      {/* Non-Blocking Double-Back-to-Exit Toast (Standard Android / PWA Best Practice) */}
+      {showExitToast && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="exit-app-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-          onClick={handleCancelExit}
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold shadow-xl backdrop-blur-md"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--bg-surface) 95%, transparent)',
+            borderColor: 'var(--border-strong)',
+            color: 'var(--text-primary)',
+          }}
         >
-          <div
-            className="w-full max-w-xs rounded-2xl border p-5 shadow-2xl"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-strong)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2
-              id="exit-app-title"
-              className="text-base font-bold"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {locale === 'ar' ? 'هل ترغب بإغلاق التطبيق؟' : 'Exit Rouh?'}
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              {exitFallbackHint
-                ? locale === 'ar'
-                  ? 'لأسباب أمان المتصفح، اضغط زر الرجوع في الهاتف الآن وسيتم إغلاق التطبيق فوراً.'
-                  : 'Browser security requires pressing your device Back button once more to exit.'
-                : locale === 'ar'
-                  ? 'اضغط «إغلاق التطبيق» أو اضغط زر الرجوع في الهاتف مرة أخرى للخروج.'
-                  : 'Tap Exit App or press your device Back button again to close.'}
-            </p>
-            <div className="mt-4 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCancelExit}
-                className="smooth-press flex-1 rounded-xl border px-3 py-2.5 text-xs font-bold"
-                style={{
-                  backgroundColor: 'var(--bg-subtle)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                {locale === 'ar' ? 'البقاء' : 'Stay'}
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmExit}
-                className="smooth-press flex-1 rounded-xl px-3 py-2.5 text-xs font-bold"
-                style={{
-                  backgroundColor: 'var(--danger)',
-                  color: '#FFFFFF',
-                }}
-              >
-                {locale === 'ar' ? 'إغلاق التطبيق' : 'Exit App'}
-              </button>
-            </div>
-          </div>
+          {locale === 'ar'
+            ? 'اضغط زر الرجوع مرة أخرى للخروج من التطبيق'
+            : 'Press Back again to exit'}
         </div>
       )}
     </AppShell>

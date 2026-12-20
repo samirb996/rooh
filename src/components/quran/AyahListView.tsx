@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Bookmark,
+  BookOpenText,
   Copy,
   Play,
   Share2,
@@ -18,6 +19,7 @@ interface AyahListViewProps {
   playingAyahGlobalNumber: number | null;
   bookmarkedAyahNumbers: Set<number>;
   onPlayAyah: (ayah: EnrichedAyah) => void;
+  onTafsirAyah?: (ayah: EnrichedAyah) => void;
   onToggleBookmark: (ayah: EnrichedAyah) => void;
   onCopyAyah: (ayah: EnrichedAyah) => void;
   onShareAyah: (ayah: EnrichedAyah) => void;
@@ -30,6 +32,7 @@ export const AyahListView: React.FC<AyahListViewProps> = ({
   playingAyahGlobalNumber,
   bookmarkedAyahNumbers,
   onPlayAyah,
+  onTafsirAyah,
   onToggleBookmark,
   onCopyAyah,
   onShareAyah,
@@ -38,7 +41,7 @@ export const AyahListView: React.FC<AyahListViewProps> = ({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="app-scroll flex-1 space-y-3 px-3 pt-[62px] pb-[64px]">
+      <div className="app-scroll flex-1 space-y-3 px-3 pt-[58px] pb-4">
         {ayahs.map((ayah) => {
           const isPlaying = playingAyahGlobalNumber === ayah.n;
           const isBookmarked = bookmarkedAyahNumbers.has(ayah.n);
@@ -121,6 +124,17 @@ export const AyahListView: React.FC<AyahListViewProps> = ({
                 >
                   <Play className="h-4 w-4" />
                 </button>
+                {onTafsirAyah && (
+                  <button
+                    type="button"
+                    onClick={() => onTafsirAyah(ayah)}
+                    aria-label={locale === 'ar' ? 'تفسير' : 'Tafsir'}
+                    className="smooth-press flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl px-2.5 text-xs font-medium"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    <BookOpenText className="h-4 w-4" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onToggleBookmark(ayah)}

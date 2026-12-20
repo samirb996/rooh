@@ -36,8 +36,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const ayahSpanRefs = useRef<Record<number, HTMLSpanElement | null>>({});
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
-  const pointerDownPosRef = useRef<{ x: number; y: number; ayahN: number } | null>(null);
-  const lastPointerTapTimeRef = useRef<number>(0);
+  const justSwipedRef = useRef<boolean>(false);
   const prevPageRef = useRef<number>(page);
   const [flipDirection, setFlipDirection] = React.useState<'next' | 'prev' | null>(null);
 
@@ -114,6 +113,10 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
 
     // Horizontal swipe only when clearly horizontal (> 64px and > 1.5x vertical movement)
     if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      justSwipedRef.current = true;
+      window.setTimeout(() => {
+        justSwipedRef.current = false;
+      }, 280);
       if (isRtl) {
         if (dx > 0 && page < 604) onChangePage(page + 1);
         else if (dx < 0 && page > 1) onChangePage(page - 1);
@@ -245,15 +248,17 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                     </div>
                   )}
 
-                  {/* Full-Bleed Justified Mushaf Text */}
+                  {/* Full-Bleed Justified Mushaf Text — select-none prevents touch selection interference so 1-tap works 100% */}
                   <div
-                    className={`selectable-text font-quran ${
+                    className={`select-none font-quran ${
                       metrics.isCenteredOpeningPage ? 'text-center' : 'text-justify'
                     }`}
                     style={{
                       fontSize: `${metrics.fontSizePx}px`,
                       lineHeight: metrics.lineHeight,
                       color: 'var(--text-primary)',
+                      WebkitUserSelect: 'none',
+                      WebkitTouchCallout: 'none',
                     }}
                   >
                     {section.items.map((ayah) => {
@@ -278,29 +283,9 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                           ref={(el) => {
                             ayahSpanRefs.current[ayah.n] = el;
                           }}
-                          onPointerDown={(e) => {
-                            if (e.button !== 0 && e.pointerType === 'mouse') return;
-                            pointerDownPosRef.current = {
-                              x: e.clientX,
-                              y: e.clientY,
-                              ayahN: ayah.n,
-                            };
-                          }}
-                          onPointerUp={(e) => {
-                            const start = pointerDownPosRef.current;
-                            pointerDownPosRef.current = null;
-                            if (!start || start.ayahN !== ayah.n) return;
-                            const dist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
-                            if (dist < 12) {
-                              lastPointerTapTimeRef.current = Date.now();
-                              onSelectAyah(ayah);
-                            }
-                          }}
-                          onPointerCancel={() => {
-                            pointerDownPosRef.current = null;
-                          }}
-                          onClick={() => {
-                            if (Date.now() - lastPointerTapTimeRef.current < 400) return;
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (justSwipedRef.current) return;
                             onSelectAyah(ayah);
                           }}
                           role="button"
@@ -312,10 +297,11 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                               onSelectAyah(ayah);
                             }
                           }}
-                          className="cursor-pointer rounded-md px-0.5 transition-colors"
+                          className="cursor-pointer select-none rounded-md px-0.5 transition-colors"
                           style={{
                             touchAction: 'manipulation',
                             WebkitTapHighlightColor: 'transparent',
+                            WebkitUserSelect: 'none',
                             backgroundColor: isPlaying
                               ? 'var(--accent-soft)'
                               : isSelected

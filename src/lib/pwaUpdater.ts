@@ -1,7 +1,7 @@
 import { registerSW } from 'virtual:pwa-register';
 
 const LAST_CHECK_STORAGE_KEY = 'rooh_last_sw_update_check_ms';
-const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const CHECK_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes when online
 
 export interface PwaUpdateState {
   updateAvailable: boolean;
@@ -139,9 +139,9 @@ export function initPwaAutoUpdater(): void {
         });
       });
 
-      // Run initial 24-hour check if due and online
-      if (shouldRunScheduledCheck()) {
-        checkForAppUpdateNow(false).catch(() => {});
+      // Run initial update check on launch when online so fresh deployments apply promptly
+      if (navigator.onLine) {
+        checkForAppUpdateNow(true).catch(() => {});
       }
 
       // Check once per hour if 24 hours have elapsed while online

@@ -74,6 +74,7 @@ import { QiblaCompass } from './QiblaCompass';
 import { IcsModal } from './IcsModal';
 import { AdhanSoundModal } from './AdhanSoundModal';
 import { PrayerCalendarModal } from './PrayerCalendarModal';
+import { BACK_PRIORITY, useBackHandler } from '../../lib/backNavigation';
 
 const DISPLAY_PRAYERS: PrayerId[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -108,6 +109,14 @@ export const PrayerScreen: React.FC<PrayerScreenProps> = ({
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [soundModalPrayerId, setSoundModalPrayerId] = useState<PrayerId | null>(null);
   const [cityQuery, setCityQuery] = useState('');
+
+  // Hierarchical Back Navigation for Prayer Modals & Qibla -> Schedule
+  useBackHandler(showCityModal, () => setShowCityModal(false), BACK_PRIORITY.MODAL);
+  useBackHandler(showCalcModal, () => setShowCalcModal(false), BACK_PRIORITY.MODAL);
+  useBackHandler(showIcsModal, () => setShowIcsModal(false), BACK_PRIORITY.MODAL);
+  useBackHandler(showCalendarModal, () => setShowCalendarModal(false), BACK_PRIORITY.MODAL);
+  useBackHandler(Boolean(soundModalPrayerId), () => setSoundModalPrayerId(null), BACK_PRIORITY.MODAL);
+  useBackHandler(viewTab === 'qibla', () => setViewTab('schedule'), BACK_PRIORITY.SUBSCREEN);
   const [gpsStatusKey, setGpsStatusKey] = useState<GpsStatusKey | null>(null);
 
   // Manual coordinates fallback inside City modal

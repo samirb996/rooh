@@ -5,6 +5,11 @@ import path from 'node:path';
 import type { AdhkarCategoryId, AppTheme, DataManifest, QuranDataset } from '../types/domain';
 import { detectPlatformAndStandalone, evaluateSyncDecision } from './offlineEngine';
 import {
+  BACK_PRIORITY,
+  dispatchBackAction,
+  registerBackHandler,
+} from './backNavigation';
+import {
   computeViewportTransform,
   detectIsMobileTouchDevice,
   resolveLayoutOrientation,
@@ -1062,6 +1067,49 @@ test('SEO router, dynamic metadata, Schema.org JSON-LD, sitemap.xml, robots.txt,
   assert.ok(indexHtml.includes('name="twitter:image"'));
   assert.ok(indexHtml.includes('rel="canonical"'));
   assert.ok(indexHtml.includes('<noscript>'));
+});
+
+test('Hierarchical Back Navigation dispatches modals before selections, subscreens, and tabs (LIFO)', () => {
+  const order: string[] = [];
+  let unsubTab: () => void = () => {};
+  let unsubSub: () => void = () => {};
+  let unsubSel: () => void = () => {};
+  let unsubModal1: () => void = () => {};
+  let unsubModal2: () => void = () => {};
+
+  unsubTab = registerBackHandler(BACK_PRIORITY.TAB, () => {
+    order.push('tab');
+    unsubTab();
+  });
+  unsubSub = registerBackHandler(BACK_PRIORITY.SUBSCREEN, () => {
+    order.push('subscreen');
+    unsubSub();
+  });
+  unsubSel = registerBackHandler(BACK_PRIORITY.SELECTION, () => {
+    order.push('selection');
+    unsubSel();
+  });
+  unsubModal1 = registerBackHandler(BACK_PRIORITY.MODAL, () => {
+    order.push('modal1');
+    unsubModal1();
+  });
+  unsubModal2 = registerBackHandler(BACK_PRIORITY.MODAL, () => {
+    order.push('modal2');
+    unsubModal2();
+  });
+
+  // Escape-style minPriority check closes modals and selection first, never tabs
+  assert.equal(dispatchBackAction(BACK_PRIORITY.SELECTION), true);
+  assert.equal(dispatchBackAction(BACK_PRIORITY.SELECTION), true);
+  assert.equal(dispatchBackAction(BACK_PRIORITY.SELECTION), true);
+  assert.equal(dispatchBackAction(BACK_PRIORITY.SELECTION), false);
+
+  // Hardware Back unwinds subscreen -> tab -> root (false)
+  assert.equal(dispatchBackAction(0), true);
+  assert.equal(dispatchBackAction(0), true);
+  assert.equal(dispatchBackAction(0), false);
+
+  assert.deepEqual(order, ['modal2', 'modal1', 'selection', 'subscreen', 'tab']);
 });
 
 

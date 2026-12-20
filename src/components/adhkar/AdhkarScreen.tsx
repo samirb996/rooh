@@ -46,6 +46,7 @@ import {
 } from '../../db/database';
 import { fetchStaticJsonOfflineFirst } from '../../lib/offlineEngine';
 import { getEffectiveDayKey, toArabicIndicDigits } from '../../lib/dateUtils';
+import { BACK_PRIORITY, useBackHandler } from '../../lib/backNavigation';
 import { getTodayFajrTime } from '../../lib/prayerEngine';
 import { triggerCountFeedback } from '../../lib/feedback';
 import {
@@ -90,6 +91,23 @@ export const AdhkarScreen: React.FC = () => {
   const [tafsirAyah, setTafsirAyah] = useState<EnrichedAyah | null>(null);
   const [shareAyah, setShareAyah] = useState<EnrichedAyah | null>(null);
   const [copiedToast, setCopiedToast] = useState(false);
+
+  // Hierarchical Back Navigation for Adhkar Modals, Surah Ayah Selection, and Category -> Overview
+  useBackHandler(showHistoryModal, () => setShowHistoryModal(false), BACK_PRIORITY.MODAL);
+  useBackHandler(Boolean(tafsirAyah), () => setTafsirAyah(null), BACK_PRIORITY.MODAL);
+  useBackHandler(
+    Boolean(selectedSurahAyah),
+    () => setSelectedSurahAyah(null),
+    BACK_PRIORITY.SELECTION
+  );
+  useBackHandler(
+    Boolean(selectedCategoryId),
+    () => {
+      setSelectedSurahAyah(null);
+      setSelectedCategoryId(null);
+    },
+    BACK_PRIORITY.SUBSCREEN
+  );
 
   const [dailyRecord, setDailyRecord] = useState<AdhkarDailyRecord | null>(null);
   const [stats, setStats] = useState<AdhkarCumulativeStats>(DEFAULT_ADHKAR_STATS);

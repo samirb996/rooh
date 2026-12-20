@@ -59,6 +59,7 @@ import {
 import { PWAInstallModal } from './PWAInstallModal';
 import { OfflineCenterModal } from './OfflineCenterModal';
 import { ShareAppModal } from '../common/ShareAppModal';
+import { BACK_PRIORITY, useBackHandler } from '../../lib/backNavigation';
 
 interface SettingsScreenProps {
   onBack?: () => void;
@@ -127,6 +128,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showOfflineModal, setShowOfflineModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+
+  // Hierarchical Back Navigation for Settings Modals
+  useBackHandler(showInstallModal, () => setShowInstallModal(false), BACK_PRIORITY.MODAL);
+  useBackHandler(showOfflineModal, () => setShowOfflineModal(false), BACK_PRIORITY.MODAL);
   const [storageStatus, setStorageStatus] = useState<StoragePersistenceStatus | null>(null);
   const [audioFilesCount, setAudioFilesCount] = useState<number>(0);
   const [manifest, setManifest] = useState<DataManifest | null>(null);

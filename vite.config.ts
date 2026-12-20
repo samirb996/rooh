@@ -102,19 +102,19 @@ export default defineConfig(() => {
           navigateFallbackDenylist: [/^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/og-image\.png$/],
           runtimeCaching: [
             {
-              urlPattern: /\/data\/data-manifest\.json$/i,
+              urlPattern: /\/data\/(data-manifest|adhkar)\.json$/i,
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'rouh-offline-core-v1',
-                networkTimeoutSeconds: 3,
+                cacheName: 'rouh-offline-core-v2',
+                networkTimeoutSeconds: 2,
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
             {
-              urlPattern: /\/data\/(quran-uthmani|adhkar|tafsir-muyassar)\.json$/i,
+              urlPattern: /\/data\/(quran-uthmani|tafsir-muyassar)\.json$/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'rouh-offline-core-v1',
+                cacheName: 'rouh-offline-core-v2',
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
@@ -122,7 +122,7 @@ export default defineConfig(() => {
               urlPattern: /\.(?:woff2|woff|ttf)$/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'rouh-offline-core-v1',
+                cacheName: 'rouh-offline-core-v2',
                 cacheableResponse: { statuses: [0, 200] },
               },
             },

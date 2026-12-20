@@ -4,15 +4,14 @@ import {
   Check,
   Copy,
   Download,
-  ExternalLink,
   Heart,
-  MessageCircle,
   QrCode,
-  Send,
   Share2,
   X,
 } from 'lucide-react';
+import { FacebookIcon, TelegramIcon, WhatsAppIcon, XIcon } from './SocialIcons';
 import { useAppSettings } from '../../hooks/useAppSettings';
+import { BACK_PRIORITY, useBackHandler } from '../../lib/backNavigation';
 
 interface ShareAppModalProps {
   isOpen: boolean;
@@ -25,6 +24,8 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
   const { locale } = useAppSettings();
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useBackHandler(isOpen, onClose, BACK_PRIORITY.MODAL);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -207,12 +208,12 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
                 rel="noopener noreferrer"
                 className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
                 style={{
-                  backgroundColor: '#128C7E',
-                  borderColor: '#0E7569',
+                  backgroundColor: '#25D366',
+                  borderColor: '#1FB858',
                   color: '#FFFFFF',
                 }}
               >
-                <MessageCircle className="h-4 w-4 shrink-0" />
+                <WhatsAppIcon className="h-4 w-4 shrink-0" />
                 <span>{locale === 'ar' ? 'واتساب' : 'WhatsApp'}</span>
               </a>
 
@@ -222,12 +223,12 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
                 rel="noopener noreferrer"
                 className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
                 style={{
-                  backgroundColor: '#0088CC',
-                  borderColor: '#0072AB',
+                  backgroundColor: '#229ED9',
+                  borderColor: '#1B8CC2',
                   color: '#FFFFFF',
                 }}
               >
-                <Send className="h-4 w-4 shrink-0" />
+                <TelegramIcon className="h-4 w-4 shrink-0" />
                 <span>{locale === 'ar' ? 'تيليجرام' : 'Telegram'}</span>
               </a>
 
@@ -237,13 +238,13 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
                 rel="noopener noreferrer"
                 className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
                 style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-strong)',
-                  color: 'var(--text-primary)',
+                  backgroundColor: '#111111',
+                  borderColor: '#2A2A2A',
+                  color: '#FFFFFF',
                 }}
               >
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                <span>{locale === 'ar' ? 'منصة X (تويتر)' : 'X / Twitter'}</span>
+                <XIcon className="h-3.5 w-3.5 shrink-0" />
+                <span>{locale === 'ar' ? 'منصة X' : 'X'}</span>
               </a>
 
               <a
@@ -252,12 +253,12 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
                 rel="noopener noreferrer"
                 className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
                 style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-strong)',
-                  color: 'var(--text-primary)',
+                  backgroundColor: '#1877F2',
+                  borderColor: '#1466D1',
+                  color: '#FFFFFF',
                 }}
               >
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                <FacebookIcon className="h-4 w-4 shrink-0" />
                 <span>{locale === 'ar' ? 'فيسبوك' : 'Facebook'}</span>
               </a>
             </div>

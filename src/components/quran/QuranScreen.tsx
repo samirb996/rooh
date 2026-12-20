@@ -38,6 +38,7 @@ import {
   saveReadingPosition,
 } from '../../db/database';
 import { formatLocalDateKey, toArabicIndicDigits } from '../../lib/dateUtils';
+import { BACK_PRIORITY, useBackHandler } from '../../lib/backNavigation';
 import {
   loadLastAudioSession,
   saveLastAudioSession,
@@ -120,6 +121,34 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [bookmarkNoteDraft, setBookmarkNoteDraft] = useState('');
   const [showNoteInput, setShowNoteInput] = useState(false);
+
+  // Hierarchical Back Navigation for Quran Modals, Selection Bar, Audio Player & Reader -> Hub
+  useBackHandler(showDisplaySheet, () => setShowDisplaySheet(false), BACK_PRIORITY.MODAL);
+  useBackHandler(showSearchModal, () => setShowSearchModal(false), BACK_PRIORITY.MODAL);
+  useBackHandler(showKhatmahModal, () => setShowKhatmahModal(false), BACK_PRIORITY.MODAL);
+  useBackHandler(Boolean(tafsirAyah), () => setTafsirAyah(null), BACK_PRIORITY.MODAL);
+  useBackHandler(
+    Boolean(selectedAyah),
+    () => {
+      setSelectedAyah(null);
+      setShowNoteInput(false);
+    },
+    BACK_PRIORITY.SELECTION
+  );
+  useBackHandler(
+    Boolean(playingAyah) && !isAudioMinimized,
+    () => setIsAudioMinimized(true),
+    BACK_PRIORITY.SELECTION
+  );
+  useBackHandler(
+    screenMode === 'reader',
+    () => {
+      setSelectedAyah(null);
+      setShowNoteInput(false);
+      setScreenMode('hub');
+    },
+    BACK_PRIORITY.SUBSCREEN
+  );
 
   // Sync full-screen immersive state with AppShell (hides bottom tab bar while reading)
   useEffect(() => {
@@ -625,6 +654,7 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
                   setIsAudioMinimized(false);
                   setPlayingAyah(ayah);
                 }}
+                onTafsirAyah={(ayah) => setTafsirAyah(ayah)}
                 onToggleBookmark={(ayah) => handleToggleBookmark(ayah)}
                 onCopyAyah={handleCopyAyah}
                 onShareAyah={(ayah) => setShareAyah(ayah)}
