@@ -27,6 +27,7 @@ import {
 import { AppShell } from './components/layout/AppShell';
 import { HomeScreen } from './components/home/HomeScreen';
 import { QuranScreen, type QuranRouteContext } from './components/quran/QuranScreen';
+import { ListenScreen } from './components/listen/ListenScreen';
 import { AdhkarScreen } from './components/adhkar/AdhkarScreen';
 import { TasbihScreen } from './components/tasbih/TasbihScreen';
 import { PrayerScreen } from './components/prayer/PrayerScreen';
@@ -47,6 +48,7 @@ function AppContent() {
   const initialRoute = useMemo(() => readInitialRoute(), []);
 
   const [activeTab, setActiveTab] = useState<MainTab>(initialRoute.tab);
+  const [hasVisitedListen, setHasVisitedListen] = useState<boolean>(initialRoute.tab === 'listen');
   const [previousTab, setPreviousTab] = useState<MainTab>('home');
   const [quranInitialIntent, setQuranInitialIntent] = useState<
     'hub' | 'reader' | 'favorites' | 'khatmah' | null
@@ -141,6 +143,9 @@ function AppContent() {
     (next: MainTab) => {
       if (next === 'settings' && activeTab !== 'settings') {
         setPreviousTab(activeTab);
+      }
+      if (next === 'listen') {
+        setHasVisitedListen(true);
       }
       if (next !== 'quran') {
         setIsQuranImmersive(false);
@@ -300,6 +305,7 @@ function AppContent() {
 
   const seoSection: SeoSectionKey = useMemo(() => {
     if (activeTab === 'home') return 'home';
+    if (activeTab === 'listen') return 'listen';
     if (activeTab === 'adhkar') return 'adhkar';
     if (activeTab === 'tasbih') return 'tasbih';
     if (activeTab === 'settings') return 'settings';
@@ -350,6 +356,7 @@ function AppContent() {
             setQuranInitialIntent('khatmah');
             navigateTab('quran');
           }}
+          onOpenListen={() => navigateTab('listen')}
           onOpenAdhkar={() => navigateTab('adhkar')}
           onOpenTasbih={() => navigateTab('tasbih')}
           onOpenPrayerSchedule={() => {
@@ -381,6 +388,17 @@ function AppContent() {
           onRouteContextChange={setQuranRouteCtx}
           onOpenSettings={() => navigateTab('settings')}
         />
+      )}
+      {hasVisitedListen && (
+        <div
+          className={
+            activeTab === 'listen'
+              ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
+              : 'hidden'
+          }
+        >
+          <ListenScreen isActive={activeTab === 'listen'} />
+        </div>
       )}
       {activeTab === 'adhkar' && <AdhkarScreen />}
       {activeTab === 'tasbih' && <TasbihScreen />}

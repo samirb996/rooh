@@ -7,6 +7,7 @@ export type SeoSectionKey =
   | 'quran_page'
   | 'quran_surah'
   | 'quran_favorites'
+  | 'listen'
   | 'adhkar'
   | 'tasbih'
   | 'prayer'
@@ -75,6 +76,7 @@ export function parseSeoRoute(pathname: string, search = ''): ParsedAppRoute {
       }
       return { tab: 'quran', section: 'quran', quranIntent: 'hub' };
     }
+    if (qTab === 'listen') return { tab: 'listen', section: 'listen' };
     if (qTab === 'adhkar') return { tab: 'adhkar', section: 'adhkar' };
     if (qTab === 'tasbih') return { tab: 'tasbih', section: 'tasbih' };
     if (qTab === 'prayer') return { tab: 'prayer', section: 'prayer', prayerView: 'schedule' };
@@ -103,6 +105,9 @@ export function parseSeoRoute(pathname: string, search = ''): ParsedAppRoute {
   }
   if (cleanPath === '/quran') {
     return { tab: 'quran', section: 'quran', quranIntent: 'hub' };
+  }
+  if (cleanPath === '/listen') {
+    return { tab: 'listen', section: 'listen' };
   }
   if (cleanPath === '/adhkar') {
     return { tab: 'adhkar', section: 'adhkar' };
@@ -135,6 +140,7 @@ export function buildSeoPath(route: {
   quranSurah?: number;
 }): string {
   if (route.tab === 'home') return '/';
+  if (route.tab === 'listen') return '/listen';
   if (route.tab === 'adhkar') return '/adhkar';
   if (route.tab === 'tasbih') return '/tasbih';
   if (route.tab === 'settings') return '/settings';
@@ -256,6 +262,20 @@ export function resolveRouteSeoMetadata(
         ? 'مفضلة القرآن, علامات مرجعية, حفظ موضع القراءة, رووح'
         : 'Quran Bookmarks, Saved Ayahs, Reflection Notes, Rouh';
       breadcrumbName = isAr ? 'المفضلة' : 'Favorites';
+      break;
+
+    case 'listen':
+      canonicalPath = '/listen';
+      title = isAr
+        ? 'استماع القرآن الكريم كاملاً بأصوات القراء | رووح'
+        : 'Listen to Full Quran Recitations Offline | Rouh';
+      description = isAr
+        ? 'استمع وحمّل سور القرآن الكريم كاملة بصوت أكثر من 246 قارئاً وبمختلف الروايات (حفص، ورش، قالون، المجوّد وتلاوات الحرم المكي) مع دعم التشغيل أوفلاين.'
+        : 'Stream and download continuous full Surah recitations from 246+ Quran reciters across multiple Riwayat (Hafs, Warsh, Qalun, Mujawwad, Haramain) with offline support.';
+      keywords = isAr
+        ? 'استماع القرآن, تلاوة القرآن, سعود الشريم, السديس, العفاسي, الحصري, mp3quran, تحميل سور القرآن, رووح'
+        : 'Listen Quran, Full Surah Audio, Saud Al-Shuraim, Alafasy, Offline Quran MP3, Rouh';
+      breadcrumbName = isAr ? 'استماع القرآن' : 'Listen';
       break;
 
     case 'adhkar':

@@ -22,10 +22,12 @@
 
 | Module | What's Inside |
 | :--- | :--- |
-| **Holy Quran (604 Pages)** | Full Uthmani script, 3-tab index (Surahs by Juz, all 240 Hizb quarters with openings, Favorites), **on-demand offline Tafsir Al-Muyassar** (`public/data/tafsir-muyassar.json`), distraction-free landscape mode, unified multi-reciter audio dock, bookmarks with notes, Khatmah planner, and Ayah image sharing. |
-| **Prayer, Adhan & Qibla** | 6 bundled offline Adhan voices (Makkah, Madinah, Al-Aqsa, Alafasy Fajr, Qatami, Makkah Takbir), per-prayer sound/silent rules, Web/SW prayer notifications with monochrome Android status badge + persistent next-prayer shade card, Umm al-Qura dual calendar, `.ics` export, and live + solar Qibla compass. |
-| **Adhkar & Tasbih** | Complete Hisn al-Muslim in a focused **1-dhikr-per-page** card flow with daily progress log, plus a physics-driven Misbaha bead strand with persistent progress, custom targets, forward/reverse counting, and full reset. |
-| **Offline PWA & SEO** | Pure static Cloudflare Workers Assets (zero backend calls), IndexedDB persistence with JSON backup/restore, 5 themes (`System`, `Cream`, `Emerald`, `Dark`, `AMOLED`), Arabic/English i18n, and dynamic Schema.org + sitemap generation. |
+| **Holy Quran (604 Pages)** | Full Uthmani script, instant 1-tap Ayah actions, Multi-Ayah selection (up to 20 ayahs), 3-tab index (Surahs by Juz, all 240 Hizb quarters with openings, Favorites), **on-demand offline Tafsir Al-Muyassar**, distraction-free landscape mode, 3D book page-flip, bookmarks with notes, Khatmah planner, and **21 verified verse-by-verse reciters**. |
+| **Listen to Quran (247+ Reciters)** | Dedicated continuous full-Surah audio library powered directly by **MP3Quran.net** & **QuranicAudio.com** (including 4 complete Saud Al-Shuraim recordings & Makkah Taraweeh 1425–1443H), multi-Riwaya filtering (Hafs, Warsh, Qalun, Mujawwad), lock-screen `MediaSession` controls, playback speed, repeat, sleep timer, and **per-Surah offline downloads** (`CacheStorage`). |
+| **Export Studio & Sharing** | Client-side high-resolution **PNG Image & HD Reciter Video (`MP4`/`WebM`)** exporter in `9:16` Story/Reels, `1:1` Square, and `4:5` Portrait — with **8 procedural offline backgrounds + custom device photo upload**, dim slider, 4 Islamic frame templates, 8 color palettes, font controls, direct social icons (WhatsApp, Telegram, X, Facebook), and **App Share modal with scannable QR Code**. |
+| **Prayer, Adhan & Qibla** | Bundled offline Adhan voices (Makkah, Madinah, Al-Aqsa, Alafasy Fajr, Qatami, Takbirat), per-prayer sound/silent rules, Web/SW prayer notifications with persistent next-prayer card, Umm al-Qura dual calendar, `.ics` export, and live + solar Qibla compass. |
+| **Adhkar & Tasbih** | Expanded Hisn al-Muslim collection (morning, evening, after prayer, sleep with **full interactive Surah Al-Mulk & As-Sajdah**, daily duas including Istikhara, travel, home, clothing, and **10 full Sunnah Surahs** with virtues), plus a physics-driven Misbaha bead strand. |
+| **Offline PWA, Back Nav & SEO** | Pure static Cloudflare Workers Assets (zero backend cost), IndexedDB persistence with JSON backup/restore, LIFO hierarchical hardware Back navigation (Android/PWA best practice), 5 themes (`System`, `Cream`, `Emerald`, `Dark`, `AMOLED`), Arabic/English i18n, and dynamic Schema.org + sitemap generation. |
 
 ---
 
@@ -90,19 +92,55 @@ npx tsx --test src/lib/core.test.ts
 
 ---
 
-## External Libraries & Credits
+## Open-Source Libraries, Data, Fonts & Audio Credits
 
-Rouh is built with gratitude on top of these open-source libraries and resources:
+Rouh is built with gratitude on top of the following open-source libraries, datasets, typefaces, and public Islamic audio archives. All external services are accessed directly from the user's browser with zero tracking and zero intermediary backend.
 
-- **[React](https://react.dev/)** & **[TypeScript](https://www.typescriptlang.org/)** — UI rendering and strict type safety
-- **[Vite](https://vite.dev/)** & **[vite-plugin-pwa](https://vite-pwa-org.netlify.app/)** (Workbox) — Bundling and offline Service Worker precaching
-- **[Tailwind CSS](https://tailwindcss.com/)** — Utility-first styling and multi-theme CSS variables
-- **[Adhan.js](https://github.com/batoulapps/adhan-js)** by Batoul Apps — Astronomical prayer time and Qibla calculations
-- **[idb](https://github.com/jakearchibald/idb)** by Jake Archibald — Lightweight IndexedDB wrapper for offline user data
-- **[Lucide React](https://lucide.dev/)** — Crisp open-source SVG iconography
-- **[Motion](https://motion.dev/)** — Smooth UI transitions
-- **[Fontsource (`@fontsource/amiri-quran`, `@fontsource/ibm-plex-sans-arabic`)](https://fontsource.org/)** — Self-hosted offline Arabic & Quranic typography
-- **Tafsir Al-Muyassar (`public/data/tafsir-muyassar.json`)** — Authentic concise Arabic Tafsir (King Fahd Glorious Quran Printing Complex, exported statically via [AlQuran.cloud](https://alquran.cloud/)) lazy-loaded on demand and cached offline via Workbox `CacheFirst` (zero server/AI cost)
+> يعتمد تطبيق «رووح» على المصادر والمكتبات المفتوحة والواجهات العامة الموثوقة التالية مباشرة من جهاز المستخدم دون أي خادم وسيط أو تتبّع:
+
+### 1. Core Frameworks & UI Libraries
+
+| Resource | Link | Purpose |
+| :--- | :--- | :--- |
+| **React** | [react.dev](https://react.dev/) · [GitHub](https://github.com/facebook/react) | Component UI architecture |
+| **TypeScript** | [typescriptlang.org](https://www.typescriptlang.org/) · [GitHub](https://github.com/microsoft/TypeScript) | Strict static type safety |
+| **Vite** | [vite.dev](https://vite.dev/) · [GitHub](https://github.com/vitejs/vite) | Fast bundling & dev server |
+| **vite-plugin-pwa & Workbox** | [vite-pwa-org.netlify.app](https://vite-pwa-org.netlify.app/) · [Workbox](https://developer.chrome.com/docs/workbox/) | Offline Service Worker precaching & runtime caching |
+| **Tailwind CSS** | [tailwindcss.com](https://tailwindcss.com/) · [GitHub](https://github.com/tailwindlabs/tailwindcss) | Utility-first styling & semantic multi-theme tokens |
+| **Lucide React** | [lucide.dev](https://lucide.dev/) · [GitHub](https://github.com/lucide-icons/lucide) | Open-source crisp SVG iconography |
+| **Motion** | [motion.dev](https://motion.dev/) · [GitHub](https://github.com/motiondivision/motion) | Smooth compositor animations & transitions |
+| **Adhan.js** (Batoul Apps) | [github.com/batoulapps/adhan-js](https://github.com/batoulapps/adhan-js) | Astronomical prayer time calculations & Qibla bearing |
+| **idb** (Jake Archibald) | [github.com/jakearchibald/idb](https://github.com/jakearchibald/idb) | Lightweight Promise-based IndexedDB wrapper for offline user data |
+| **node-qrcode** (`qrcode`) | [github.com/soldair/node-qrcode](https://github.com/soldair/node-qrcode) | Client-side scannable QR Code generation for sharing the app |
+| **tsx** | [github.com/privatenumber/tsx](https://github.com/privatenumber/tsx) | TypeScript test execution with Node.js built-in test runner |
+
+### 2. Typography (Self-Hosted Offline Fonts)
+
+| Font | Link | Usage |
+| :--- | :--- | :--- |
+| **Amiri Quran** (Alif Type / Khaled Hosny) | [github.com/aliftype/amiri](https://github.com/aliftype/amiri) · [Fontsource](https://fontsource.org/fonts/amiri-quran) | Uthmani script rendering for the Holy Quran & share cards |
+| **IBM Plex Sans Arabic** (IBM) | [github.com/IBM/plex](https://github.com/IBM/plex) · [Fontsource](https://fontsource.org/fonts/ibm-plex-sans-arabic) | Crisp Arabic & Latin UI typography |
+
+### 3. Quranic Text, Tafsir & Adhkar Sources
+
+| Dataset | Source / Link | License / Notes |
+| :--- | :--- | :--- |
+| **Quran Uthmani Script** (`public/data/quran-uthmani.json`) | [AlQuran.cloud](https://alquran.cloud/) · [King Fahd Glorious Quran Printing Complex](https://qurancomplex.gov.sa/) | Verified 114 Surahs, 6,236 Ayahs, 604 Mushaf pages, 15 Sajdas (bundled offline) |
+| **Tafsir Al-Muyassar** (`public/data/tafsir-muyassar.json`) | [AlQuran.cloud](https://alquran.cloud/) · [KFGQPC](https://qurancomplex.gov.sa/) | Authentic concise Arabic Tafsir, lazy-loaded on demand & cached offline |
+| **Adhkar & Supplications** (`public/data/adhkar.json`) | Compiled from *Hisn al-Muslim* (حصن المسلم) & canonical Hadith collections | Verified morning/evening/sleep/after-prayer remembrances & daily duas with sources |
+
+### 4. Quran Audio Recitation APIs & Archives (Client-Side, Zero Server Cost)
+
+| Provider | Link | Usage |
+| :--- | :--- | :--- |
+| **EveryAyah.com** | [everyayah.com](https://everyayah.com/) | Verse-by-verse CORS MP3 streaming, offline caching & video export (21 reciters & riwayat) |
+| **MP3Quran.net (API v3 & CDN)** | [mp3quran.net](https://www.mp3quran.net/) · [API v3](https://mp3quran.net/api/v3/reciters?language=ar) | Continuous full-Surah audio directory (246+ reciters & multiple riwayat) with offline downloads |
+| **QuranicAudio.com** | [quranicaudio.com](https://quranicaudio.com/) | Full-Surah Haramain archives (Saud Al-Shuraim rare older recitation, Sudais & Shuraim, Makkah Taraweeh 1425–1443H) |
+
+### 5. Hosting & Native Web APIs
+
+- **[Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)** — Pure static deployment (`./dist`) with zero server-side Worker invocations.
+- **Standard Browser Web APIs** — `Canvas 2D` & `captureStream` / `MediaRecorder` (client-side PNG & HD video export), `Web Audio API` (synchronized waveform), `MediaSession API` (lock-screen controls), `IndexedDB`, `CacheStorage`, `Service Worker`, `Notifications API`, `Screen Wake Lock API`, and `Web Share API`.
 
 ---
 

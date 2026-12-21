@@ -6,6 +6,7 @@ import {
   BookOpen,
   Compass,
   Disc,
+  Headphones,
   Heart,
   HeartHandshake,
   MapPin,
@@ -57,6 +58,7 @@ export interface HomeNavigationActions {
   onContinueQuran: () => void;
   onOpenQuranFavorites: () => void;
   onOpenQuranKhatmah: () => void;
+  onOpenListen: () => void;
   onOpenAdhkar: () => void;
   onOpenTasbih: () => void;
   onOpenPrayerSchedule: () => void;
@@ -72,6 +74,7 @@ export const HomeScreen: React.FC<HomeNavigationActions> = ({
   onContinueQuran,
   onOpenQuranFavorites,
   onOpenQuranKhatmah,
+  onOpenListen,
   onOpenAdhkar,
   onOpenTasbih,
   onOpenPrayerSchedule,
@@ -372,7 +375,41 @@ export const HomeScreen: React.FC<HomeNavigationActions> = ({
           </div>
         </section>
 
-        {/* 2.5 Smart Install App Button (!isStandalone) OR Offline Mode & Sync Button (isStandalone) */}
+        {/* 2.5 Listen to Quran Continuous Player Entry Banner */}
+        <button
+          type="button"
+          onClick={onOpenListen}
+          className="smooth-press flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-start"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent)',
+              }}
+            >
+              <Headphones className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
+                {locale === 'ar' ? 'استماع القرآن — مكتبة القراء' : 'Listen to Quran — Audio Library'}
+              </div>
+              <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                {locale === 'ar'
+                  ? 'أكثر من 246 قارئاً وتلاوات الحرم المكي مع التنزيل أوفلاين'
+                  : '246+ reciters, Haramain archives & offline full surah downloads'}
+              </div>
+            </div>
+          </div>
+          <ForwardArrow className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+        </button>
+
+        {/* 2.6 Smart Install App Button (!isStandalone) OR Offline Mode & Sync Button (isStandalone) */}
         <SmartInstallOrOfflineCard />
 
         {/* 3. Continue Quran Reading & Khatmah Card */}

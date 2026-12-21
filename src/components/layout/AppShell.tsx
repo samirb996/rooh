@@ -4,6 +4,7 @@ import {
   BookOpen,
   Compass,
   Disc,
+  Headphones,
   HeartHandshake,
   Home,
   Smartphone,
@@ -26,6 +27,7 @@ interface NavItemConfig {
 const NAV_ITEMS: NavItemConfig[] = [
   { id: 'home', Icon: Home },
   { id: 'quran', Icon: BookOpen },
+  { id: 'listen', Icon: Headphones },
   { id: 'adhkar', Icon: HeartHandshake },
   { id: 'tasbih', Icon: Disc },
   { id: 'prayer', Icon: Compass },
@@ -201,7 +203,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 borderColor: 'var(--border-subtle)',
               }}
             >
-              <div role="tablist" className="grid h-[60px] grid-cols-5 items-center px-1">
+              <div role="tablist" className="grid h-[60px] grid-cols-6 items-center px-1">
                 {NAV_ITEMS.map(({ id, Icon }) => {
                   const isActive = activeTab === id;
                   const label = t.nav.tabs[id];

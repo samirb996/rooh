@@ -12,6 +12,7 @@ interface MushafPageViewProps {
   fontSize: number;
   controlsVisible: boolean;
   selectedAyahGlobalNumber: number | null;
+  selectedAyahGlobalNumbers?: Set<number>;
   playingAyahGlobalNumber: number | null;
   bookmarkedAyahNumbers: Set<number>;
   onSelectAyah: (ayah: EnrichedAyah) => void;
@@ -25,6 +26,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   fontSize,
   controlsVisible,
   selectedAyahGlobalNumber,
+  selectedAyahGlobalNumbers,
   playingAyahGlobalNumber,
   bookmarkedAyahNumbers,
   onSelectAyah,
@@ -262,7 +264,9 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                     }}
                   >
                     {section.items.map((ayah) => {
-                      const isSelected = selectedAyahGlobalNumber === ayah.n;
+                      const isSelected =
+                        selectedAyahGlobalNumber === ayah.n ||
+                        Boolean(selectedAyahGlobalNumbers?.has(ayah.n));
                       const isPlaying = playingAyahGlobalNumber === ayah.n;
                       const isBookmarked = bookmarkedAyahNumbers.has(ayah.n);
                       const displayText = stripLeadingBasmalah(

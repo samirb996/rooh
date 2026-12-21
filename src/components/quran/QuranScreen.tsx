@@ -12,9 +12,11 @@ import {
   Copy,
   Eye,
   EyeOff,
+  Layers,
   MessageSquarePlus,
   MonitorSmartphone,
   Play,
+  Plus,
   Search,
   Share2,
   SlidersHorizontal,
@@ -108,9 +110,12 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
     loadLastAudioSession()
   );
   const [selectedAyah, setSelectedAyah] = useState<EnrichedAyah | null>(null);
+  const [isMultiSelectMode, setIsMultiSelectMode] = useState<boolean>(false);
+  const [multiSelectedAyahs, setMultiSelectedAyahs] = useState<EnrichedAyah[]>([]);
   const [playingAyah, setPlayingAyah] = useState<EnrichedAyah | null>(null);
   const [isAudioMinimized, setIsAudioMinimized] = useState(false);
   const [shareAyah, setShareAyah] = useState<EnrichedAyah | null>(null);
+  const [shareAyahs, setShareAyahs] = useState<EnrichedAyah[]>([]);
   const [tafsirAyah, setTafsirAyah] = useState<EnrichedAyah | null>(null);
   const [bookmarks, setBookmarks] = useState<QuranBookmark[]>([]);
   const [khatmah, setKhatmah] = useState<KhatmahPlan>(() => createDefaultKhatmah());
@@ -128,9 +133,11 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
   useBackHandler(showKhatmahModal, () => setShowKhatmahModal(false), BACK_PRIORITY.MODAL);
   useBackHandler(Boolean(tafsirAyah), () => setTafsirAyah(null), BACK_PRIORITY.MODAL);
   useBackHandler(
-    Boolean(selectedAyah),
+    Boolean(selectedAyah) || multiSelectedAyahs.length > 0,
     () => {
       setSelectedAyah(null);
+      setIsMultiSelectMode(false);
+      setMultiSelectedAyahs([]);
       setShowNoteInput(false);
     },
     BACK_PRIORITY.SELECTION
@@ -277,6 +284,102 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
   const bookmarkedAyahNumbers = useMemo(() => {
     return new Set(bookmarks.map((b) => b.globalAyahNumber));
   }, [bookmarks]);
+
+  const multiSelectedNumbers = useMemo(() => {
+    return new Set(multiSelectedAyahs.map((a) => a.n));
+  }, [multiSelectedAyahs]);
+
+  const clearSelection = useCallback(() => {
+    setSelectedAyah(null);
+    setIsMultiSelectMode(false);
+    setMultiSelectedAyahs([]);
+    setShowNoteInput(false);
+  }, []);
+
+  const handleMushafSelectAyah = useCallback(
+    (ayah: EnrichedAyah) => {
+      setShowNoteInput(false);
+      if (isMultiSelectMode) {
+        setMultiSelectedAyahs((prev) => {
+          const exists = prev.some((a) => a.n === ayah.n);
+          if (exists) {
+            const next = prev.filter((a) => a.n !== ayah.n);
+            if (next.length === 0) {
+              setIsMultiSelectMode(false);
+              setSelectedAyah(null);
+            } else {
+              setSelectedAyah(next[0]);
+            }
+            return next;
+          }
+          if (prev.length >= 20) {
+            showToast(locale === 'ar' ? 'الحد الأقصى 20 آية في الصورة الواحدة' : 'Max 20 ayahs per image');
+            return prev;
+          }
+          const next = [...prev, ayah].sort((a, b) => a.n - b.n);
+          setSelectedAyah(next[0]);
+          return next;
+        });
+        return;
+      }
+      setSelectedAyah((prev) => (prev?.n === ayah.n ? null : ayah));
+    },
+    [isMultiSelectMode, locale, showToast]
+  );
+
+  const handleAddNextAyahToMulti = useCallback(() => {
+    const baseList =
+      multiSelectedAyahs.length > 0
+        ? multiSelectedAyahs
+        : selectedAyah
+          ? [selectedAyah]
+          : [];
+    if (baseList.length === 0 || baseList.length >= 20) return;
+    const last = baseList[baseList.length - 1];
+    const nextGlobal = last.n + 1;
+    if (nextGlobal > 6236) return;
+    for (const s of surahs) {
+      const match = s.ayahs.find((a) => a.n === nextGlobal);
+      if (match) {
+        const nextEnriched: EnrichedAyah = {
+          ...match,
+          surahNumber: s.number,
+          surahName: s.name,
+          surahEnglishName: s.englishName,
+          revelationType: s.revelationType,
+        };
+        setIsMultiSelectMode(true);
+        const merged = [...baseList.filter((a) => a.n !== nextEnriched.n), nextEnriched].sort(
+          (a, b) => a.n - b.n
+        );
+        setMultiSelectedAyahs(merged);
+        setSelectedAyah(merged[0]);
+        return;
+      }
+    }
+  }, [multiSelectedAyahs, selectedAyah, surahs]);
+
+  const handleCopyMultipleAyahs = useCallback(
+    async (list: EnrichedAyah[]) => {
+      if (list.length === 0) return;
+      const body = list
+        .map((a) => `${a.text} ﴿${toArabicIndicDigits(a.nInSurah)}﴾`)
+        .join(' ');
+      const first = list[0];
+      const last = list[list.length - 1];
+      const refLabel =
+        first.surahNumber === last.surahNumber
+          ? `${formatSurahName(first.surahName, first.surahEnglishName, locale)} (${formatNum(first.nInSurah)}–${formatNum(last.nInSurah)})`
+          : `${formatSurahName(first.surahName, first.surahEnglishName, locale)} – ${formatSurahName(last.surahName, last.surahEnglishName, locale)}`;
+      try {
+        await navigator.clipboard.writeText(`${body}\n[${refLabel}]`);
+        showToast(locale === 'ar' ? `تم نسخ ${formatNum(list.length)} آيات` : `Copied ${list.length} ayahs`);
+      } catch {
+        // Ignore clipboard failure
+      }
+    },
+    [locale, formatNum, showToast]
+  );
 
   const navigateToPage = useCallback(
     (nextPage: number, highlightAyahGlobal?: number, enterReader = true) => {
@@ -634,12 +737,10 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
                 fontSize={settings.quranFontSize}
                 controlsVisible={effectiveControlsVisible}
                 selectedAyahGlobalNumber={selectedAyah?.n ?? null}
+                selectedAyahGlobalNumbers={isMultiSelectMode ? multiSelectedNumbers : undefined}
                 playingAyahGlobalNumber={playingAyah?.n ?? null}
                 bookmarkedAyahNumbers={bookmarkedAyahNumbers}
-                onSelectAyah={(ayah) => {
-                  setShowNoteInput(false);
-                  setSelectedAyah((prev) => (prev?.n === ayah.n ? null : ayah));
-                }}
+                onSelectAyah={handleMushafSelectAyah}
                 onToggleControls={handleToggleControls}
                 onChangePage={(p) => navigateToPage(p, undefined, true)}
               />
@@ -708,7 +809,7 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
             {/* Compact Floating Selected-Ayah Action Sheet moved below canvas so it NEVER covers ayahs */}
           </div>
 
-          {/* Docked Non-Overlapping Selected-Ayah Action Bar (Shrinks canvas cleanly — NEVER covers any ayah) */}
+          {/* Docked Non-Overlapping Selected-Ayah Action Bar (Single or Multi-Ayah Selection — NEVER covers any ayah) */}
           {selectedAyah && settings.quranViewMode === 'page' && (
             <div
               className="pb-safe shrink-0 border-t px-2.5 py-2 shadow-lg"
@@ -718,169 +819,282 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
               }}
             >
               <div className="mx-auto max-w-md">
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <span
-                      className="truncate text-[11px] font-bold"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {formatSurahName(
-                        selectedAyah.surahName,
-                        selectedAyah.surahEnglishName,
-                        locale
-                      )}{' '}
-                      · {formatNum(selectedAyah.nInSurah)}
-                    </span>
+                {isMultiSelectMode ? (
+                  <>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span
+                          className="rounded-full px-2 py-0.5 text-[11px] font-bold"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          {locale === 'ar'
+                            ? `${formatNum(multiSelectedAyahs.length)} آيات محددة`
+                            : `${multiSelectedAyahs.length} Ayahs Selected`}
+                        </span>
+                        <span
+                          className="truncate text-[11px]"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {locale === 'ar'
+                            ? 'انقر على آيات إضافية لتحديدها'
+                            : 'Tap more ayahs to add'}
+                        </span>
+                      </div>
 
-                    {!bookmarkedAyahNumbers.has(selectedAyah.n) && (
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={handleAddNextAyahToMulti}
+                          className="smooth-press flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-bold"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            borderColor: 'var(--accent)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          <Plus className="h-3 w-3" />
+                          <span>{locale === 'ar' ? 'التالية' : 'Next'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={clearSelection}
+                          aria-label={t.quran.ayahActions.closeAria}
+                          className="smooth-press flex h-7 w-7 items-center justify-center rounded-lg"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setShowNoteInput((prev) => !prev)}
-                        aria-label={t.quran.ayahActions.noteToggleBtn}
-                        className="smooth-press flex h-6 w-6 items-center justify-center rounded-md"
+                        onClick={() => {
+                          const list =
+                            multiSelectedAyahs.length > 0 ? multiSelectedAyahs : [selectedAyah];
+                          setShareAyahs(list);
+                          setShareAyah(list[0]);
+                          clearSelection();
+                        }}
+                        className="smooth-press flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold"
                         style={{
-                          backgroundColor: showNoteInput
-                            ? 'var(--accent-soft)'
-                            : 'var(--bg-subtle)',
+                          backgroundColor: 'var(--accent)',
+                          color: 'var(--accent-text)',
+                        }}
+                      >
+                        <Share2 className="h-3.5 w-3.5 shrink-0" />
+                        <span>
+                          {locale === 'ar'
+                            ? `تصدير كصورة (${formatNum(multiSelectedAyahs.length)})`
+                            : `Export Image (${multiSelectedAyahs.length})`}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleCopyMultipleAyahs(multiSelectedAyahs);
+                          clearSelection();
+                        }}
+                        className="smooth-press flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-bold"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-strong)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        <Copy className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                        <span>{locale === 'ar' ? 'نسخ الآيات' : 'Copy Ayahs'}</span>
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span
+                          className="truncate text-[11px] font-bold"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          {formatSurahName(
+                            selectedAyah.surahName,
+                            selectedAyah.surahEnglishName,
+                            locale
+                          )}{' '}
+                          · {formatNum(selectedAyah.nInSurah)}
+                        </span>
+
+                        {!bookmarkedAyahNumbers.has(selectedAyah.n) && (
+                          <button
+                            type="button"
+                            onClick={() => setShowNoteInput((prev) => !prev)}
+                            aria-label={t.quran.ayahActions.noteToggleBtn}
+                            className="smooth-press flex h-6 w-6 items-center justify-center rounded-md"
+                            style={{
+                              backgroundColor: showNoteInput
+                                ? 'var(--accent-soft)'
+                                : 'var(--bg-subtle)',
+                              color: 'var(--accent)',
+                            }}
+                          >
+                            <MessageSquarePlus className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMultiSelectMode(true);
+                            setMultiSelectedAyahs([selectedAyah]);
+                            setShowNoteInput(false);
+                          }}
+                          className="smooth-press flex h-6 items-center gap-1 rounded-lg border px-2 text-[10px] font-bold"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            borderColor: 'var(--accent)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          <Layers className="h-3 w-3 shrink-0" />
+                          <span>{locale === 'ar' ? '+ تحديد عدة آيات' : '+ Multi-Select'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={clearSelection}
+                          aria-label={t.quran.ayahActions.closeAria}
+                          className="smooth-press flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-5 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAudioMinimized(false);
+                          setPlayingAyah(selectedAyah);
+                          clearSelection();
+                        }}
+                        aria-label={t.quran.ayahActions.recite}
+                        className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-subtle)',
+                        }}
+                      >
+                        <Play className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                        <span className="max-w-full truncate">{t.quran.ayahActions.recite}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTafsirAyah(selectedAyah);
+                          clearSelection();
+                        }}
+                        aria-label={locale === 'ar' ? 'تفسير' : 'Tafsir'}
+                        className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'var(--accent)',
                           color: 'var(--accent)',
                         }}
                       >
-                        <MessageSquarePlus className="h-3.5 w-3.5" />
+                        <BookOpenText className="h-3.5 w-3.5" />
+                        <span className="max-w-full truncate">
+                          {locale === 'ar' ? 'تفسير' : 'Tafsir'}
+                        </span>
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleBookmark(selectedAyah, bookmarkNoteDraft)}
+                        aria-label={t.quran.ayahActions.saveBookmark}
+                        className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-subtle)',
+                        }}
+                      >
+                        <Bookmark
+                          className="h-3.5 w-3.5"
+                          style={{ color: 'var(--accent)' }}
+                          fill={bookmarkedAyahNumbers.has(selectedAyah.n) ? 'currentColor' : 'none'}
+                        />
+                        <span className="max-w-full truncate">
+                          {bookmarkedAyahNumbers.has(selectedAyah.n)
+                            ? t.quran.ayahActions.removeBookmark
+                            : t.quran.ayahActions.saveBookmark}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleCopyAyah(selectedAyah);
+                          clearSelection();
+                        }}
+                        aria-label={t.quran.ayahActions.copy}
+                        className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-subtle)',
+                        }}
+                      >
+                        <Copy className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                        <span className="max-w-full truncate">{t.quran.ayahActions.copy}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShareAyahs([selectedAyah]);
+                          setShareAyah(selectedAyah);
+                          clearSelection();
+                        }}
+                        aria-label={t.quran.ayahActions.shareImage}
+                        className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-subtle)',
+                        }}
+                      >
+                        <Share2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                        <span className="max-w-full truncate">{t.quran.ayahActions.shareImage}</span>
+                      </button>
+                    </div>
+
+                    {showNoteInput && !bookmarkedAyahNumbers.has(selectedAyah.n) && (
+                      <div className="mt-2">
+                        <label htmlFor="bookmark-note-input" className="sr-only">
+                          {t.quran.ayahActions.noteLabelSr}
+                        </label>
+                        <input
+                          id="bookmark-note-input"
+                          type="text"
+                          value={bookmarkNoteDraft}
+                          onChange={(e) => setBookmarkNoteDraft(e.target.value)}
+                          placeholder={t.quran.ayahActions.notePlaceholder}
+                          className="w-full rounded-lg border px-2.5 py-1.5 text-base"
+                          style={{
+                            backgroundColor: 'var(--bg-canvas)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+                      </div>
                     )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedAyah(null);
-                      setShowNoteInput(false);
-                    }}
-                    aria-label={t.quran.ayahActions.closeAria}
-                    className="smooth-press flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-5 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsAudioMinimized(false);
-                      setPlayingAyah(selectedAyah);
-                      setSelectedAyah(null);
-                      setShowNoteInput(false);
-                    }}
-                    aria-label={t.quran.ayahActions.recite}
-                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
-                    style={{
-                      backgroundColor: 'var(--bg-subtle)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
-                  >
-                    <Play className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                    <span className="max-w-full truncate">{t.quran.ayahActions.recite}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTafsirAyah(selectedAyah);
-                      setSelectedAyah(null);
-                      setShowNoteInput(false);
-                    }}
-                    aria-label={locale === 'ar' ? 'تفسير' : 'Tafsir'}
-                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      borderColor: 'var(--accent)',
-                      color: 'var(--accent)',
-                    }}
-                  >
-                    <BookOpenText className="h-3.5 w-3.5" />
-                    <span className="max-w-full truncate">
-                      {locale === 'ar' ? 'تفسير' : 'Tafsir'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleToggleBookmark(selectedAyah, bookmarkNoteDraft)}
-                    aria-label={t.quran.ayahActions.saveBookmark}
-                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
-                    style={{
-                      backgroundColor: 'var(--bg-subtle)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
-                  >
-                    <Bookmark
-                      className="h-3.5 w-3.5"
-                      style={{ color: 'var(--accent)' }}
-                      fill={bookmarkedAyahNumbers.has(selectedAyah.n) ? 'currentColor' : 'none'}
-                    />
-                    <span className="max-w-full truncate">
-                      {bookmarkedAyahNumbers.has(selectedAyah.n)
-                        ? t.quran.ayahActions.removeBookmark
-                        : t.quran.ayahActions.saveBookmark}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleCopyAyah(selectedAyah);
-                      setSelectedAyah(null);
-                    }}
-                    aria-label={t.quran.ayahActions.copy}
-                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
-                    style={{
-                      backgroundColor: 'var(--bg-subtle)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
-                  >
-                    <Copy className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                    <span className="max-w-full truncate">{t.quran.ayahActions.copy}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShareAyah(selectedAyah);
-                      setSelectedAyah(null);
-                    }}
-                    aria-label={t.quran.ayahActions.shareImage}
-                    className="smooth-press flex min-h-[34px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-[10px] font-semibold"
-                    style={{
-                      backgroundColor: 'var(--bg-subtle)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
-                  >
-                    <Share2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                    <span className="max-w-full truncate">{t.quran.ayahActions.shareImage}</span>
-                  </button>
-                </div>
-
-                {showNoteInput && !bookmarkedAyahNumbers.has(selectedAyah.n) && (
-                  <div className="mt-2">
-                    <label htmlFor="bookmark-note-input" className="sr-only">
-                      {t.quran.ayahActions.noteLabelSr}
-                    </label>
-                    <input
-                      id="bookmark-note-input"
-                      type="text"
-                      value={bookmarkNoteDraft}
-                      onChange={(e) => setBookmarkNoteDraft(e.target.value)}
-                      placeholder={t.quran.ayahActions.notePlaceholder}
-                      className="w-full rounded-lg border px-2.5 py-1.5 text-base"
-                      style={{
-                        backgroundColor: 'var(--bg-canvas)',
-                        borderColor: 'var(--border-subtle)',
-                        color: 'var(--text-primary)',
-                      }}
-                    />
-                  </div>
+                  </>
                 )}
               </div>
             </div>
@@ -1084,7 +1298,14 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
         }}
       />
 
-      <ShareAyahModal ayah={shareAyah} onClose={() => setShareAyah(null)} />
+      <ShareAyahModal
+        ayah={shareAyah}
+        initialAyahs={shareAyahs}
+        onClose={() => {
+          setShareAyah(null);
+          setShareAyahs([]);
+        }}
+      />
 
       <TafsirModal
         ayah={tafsirAyah}
