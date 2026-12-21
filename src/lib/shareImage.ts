@@ -783,8 +783,9 @@ export function drawIslamicCardFrame(
   ctx.save();
   ctx.globalAlpha = fadeAlpha;
   if (hasScenicBg) {
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = 12 * s;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+    ctx.shadowBlur = 5 * s;
+    ctx.shadowOffsetY = 2 * s;
   }
 
   if (showBasmalah) {
@@ -873,18 +874,21 @@ export async function renderIslamicCardCanvas(
   }
 
   const format: ShareCardFormat = options.format ?? 'square';
-  const width = 1080;
-  const targetHeight = format === 'story' ? 1920 : format === 'portrait' ? 1350 : 1080;
+  // High-DPI QHD base width (1440px) so Arabic diacritics stay razor-sharp after social compression
+  const width = 1440;
+  const s = width / 1080;
+  const targetHeight =
+    format === 'story' ? 2560 : format === 'portrait' ? 1800 : 1440;
 
   // Measure if ultra-long multi-ayah static image needs extra vertical room
   const tempCanvas = document.createElement('canvas');
   const tempCtx = tempCanvas.getContext('2d');
   if (!tempCtx) throw new Error('Canvas 2D context unavailable');
   tempCtx.direction = 'rtl';
-  tempCtx.font = '400 28px "Amiri Quran", serif';
-  const paddingX = format === 'story' ? 104 : 110;
+  tempCtx.font = `400 ${Math.round(28 * s)}px "Amiri Quran", serif`;
+  const paddingX = Math.round((format === 'story' ? 104 : 110) * s);
   const minLines = wrapRtlLines(tempCtx, options.bodyText, width - paddingX * 2);
-  const neededHeight = 560 + minLines.length * 56;
+  const neededHeight = Math.round((560 + minLines.length * 56) * s);
   const height = Math.max(targetHeight, neededHeight);
 
   const canvas = document.createElement('canvas');
@@ -892,6 +896,8 @@ export async function renderIslamicCardCanvas(
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   drawIslamicCardFrame(ctx, width, height, options);
   return canvas;

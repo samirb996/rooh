@@ -1,4 +1,5 @@
 import { AUDIO_CACHE_NAME, getAyahAudioUrl } from './audioCache';
+import { fixVideoBlobDuration } from './mediaDurationFix';
 import {
   drawIslamicCardFrame,
   type RenderIslamicCardOptions,
@@ -104,9 +105,9 @@ async function fetchAyahAudioBuffer(
 }
 
 function getVideoDimensions(format: ShareCardFormat): { width: number; height: number } {
-  if (format === 'story') return { width: 720, height: 1280 };
-  if (format === 'portrait') return { width: 720, height: 900 };
-  return { width: 720, height: 720 };
+  if (format === 'story') return { width: 1080, height: 1920 };
+  if (format === 'portrait') return { width: 1080, height: 1350 };
+  return { width: 1080, height: 1080 };
 }
 
 /**
@@ -238,8 +239,10 @@ export async function exportAyahRecitationVideo(
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('CANVAS_UNAVAILABLE');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     const destNode = audioCtx.createMediaStreamDestination();
     const analyser = audioCtx.createAnalyser();
@@ -258,8 +261,8 @@ export async function exportAyahRecitationVideo(
     const chunks: BlobPart[] = [];
 
     const recorderOptions: MediaRecorderOptions = {
-      videoBitsPerSecond: 3_500_000,
-      audioBitsPerSecond: 128_000,
+      videoBitsPerSecond: 8_000_000,
+      audioBitsPerSecond: 192_000,
     };
     if (mimeType && MediaRecorder.isTypeSupported(mimeType)) {
       recorderOptions.mimeType = mimeType;
@@ -320,7 +323,7 @@ export async function exportAyahRecitationVideo(
         reject(new Error('MEDIA_RECORDER_ERROR'));
       };
 
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         options.signal?.removeEventListener('abort', onAbort);
         if (options.signal?.aborted) {
           cleanup();
@@ -329,24 +332,35 @@ export async function exportAyahRecitationVideo(
         }
         options.onProgress?.({
           phase: 'finalizing',
-          percent: 100,
+          percent: 99,
           currentIndex: ayahs.length,
           totalCount: ayahs.length,
         });
         const actualMime = recorder?.mimeType || mimeType || 'video/webm';
         const actualExt: 'mp4' | 'webm' = actualMime.includes('mp4') ? 'mp4' : ext;
-        const blob = new Blob(chunks, { type: actualMime });
+        const rawBlob = new Blob(chunks, { type: actualMime });
+        const fixedBlob = await fixVideoBlobDuration(
+          rawBlob,
+          Math.round(totalDurationSec * 1000),
+          actualMime
+        );
+        options.onProgress?.({
+          phase: 'finalizing',
+          percent: 100,
+          currentIndex: ayahs.length,
+          totalCount: ayahs.length,
+        });
         cleanup();
         resolve({
-          blob,
+          blob: fixedBlob,
           mimeType: actualMime,
           ext: actualExt,
           durationSec: totalDurationSec,
         });
       };
 
-      // Start recording and schedule all audio buffers on exact AudioContext timeline
-      recorder.start(250);
+      // Start recording without short timeslice so container metadata stays clean & unified
+      recorder.start();
       const audioBaseTime = audioCtx.currentTime + 0.05;
       for (const seg of decodedSegments) {
         const source = audioCtx.createBufferSource();

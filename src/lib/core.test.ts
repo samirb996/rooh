@@ -10,6 +10,10 @@ import {
   registerBackHandler,
 } from './backNavigation';
 import {
+  patchMp4DurationBuffer,
+  patchWebmDurationBuffer,
+} from './mediaDurationFix';
+import {
   computeViewportTransform,
   detectIsMobileTouchDevice,
   resolveLayoutOrientation,
@@ -1110,6 +1114,41 @@ test('Hierarchical Back Navigation dispatches modals before selections, subscree
   assert.equal(dispatchBackAction(0), false);
 
   assert.deepEqual(order, ['modal2', 'modal1', 'selection', 'subscreen', 'tab']);
+});
+
+test('WebM and MP4 binary duration patchers inject exact duration so social apps never show 0:00', () => {
+  // 1. Synthetic WebM EBML header with Segment -> Info(TimecodeScale=1_000_000) and NO Duration
+  const webmBytes = new Uint8Array([
+    // Segment ID (0x18538067), unknown size (0x01FFFFFFFFFFFFFF)
+    0x18, 0x53, 0x80, 0x67, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+    // Info ID (0x1549A966), size 7
+    0x15, 0x49, 0xa9, 0x66, 0x87,
+    // TimecodeScale (0x2AD7B1), size 3, value 1_000_000 (0x0F4240)
+    0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40,
+  ]);
+  const patchedWebm = new Uint8Array(patchWebmDurationBuffer(webmBytes.buffer, 12_340));
+  assert.equal(patchedWebm.length, webmBytes.length + 11);
+  // Check Info size updated from 7 (0x87) to 18 (0x92)
+  assert.equal(patchedWebm[16], 0x92);
+  // Check inserted Duration element ID (0x44 0x89), size 8 (0x88), float64 value 12340
+  assert.equal(patchedWebm[24], 0x44);
+  assert.equal(patchedWebm[25], 0x89);
+  assert.equal(patchedWebm[26], 0x88);
+  const patchedMs = new DataView(patchedWebm.buffer).getFloat64(27, false);
+  assert.equal(patchedMs, 12_340);
+
+  // 2. Synthetic MP4 moov -> mvhd (v0, timescale=1000, duration=0)
+  const mp4Clean = new Uint8Array(8 + 32);
+  const cleanDv = new DataView(mp4Clean.buffer);
+  cleanDv.setUint32(0, mp4Clean.length, false);
+  mp4Clean.set([0x6d, 0x6f, 0x6f, 0x76], 4); // 'moov'
+  cleanDv.setUint32(8, 32, false);
+  mp4Clean.set([0x6d, 0x76, 0x68, 0x64], 12); // 'mvhd'
+  cleanDv.setUint32(16 + 12, 1000, false); // timescale = 1000
+  cleanDv.setUint32(16 + 16, 0, false); // duration = 0
+
+  const patchedMp4 = patchMp4DurationBuffer(mp4Clean.buffer, 12_500);
+  assert.equal(new DataView(patchedMp4).getUint32(16 + 16, false), 12_500);
 });
 
 
