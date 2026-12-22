@@ -221,6 +221,14 @@ export function patchMp4DurationBuffer(input: ArrayBuffer, durationMs: number): 
   const durationSec = durationMs / 1000;
   let movieTimescale = 1000;
 
+  const shouldPatchDuration = (existingUnits: number, timescale: number): boolean => {
+    if (timescale <= 0) return false;
+    if (existingUnits === 0) return true;
+    const existingSec = existingUnits / timescale;
+    // Also fix Chrome's MediaRecorder bogus 1s first-fragment duration on fMP4
+    return Math.abs(existingSec - durationSec) > 1.5;
+  };
+
   const patchBoxTree = (start: number, end: number) => {
     let offset = start;
     while (offset + 8 <= end) {
@@ -254,7 +262,7 @@ export function patchMp4DurationBuffer(input: ArrayBuffer, durationMs: number): 
           const ts = dv.getUint32(bodyStart + 12, false);
           const dur = dv.getUint32(bodyStart + 16, false);
           if (ts > 0) movieTimescale = ts;
-          if (dur === 0 && movieTimescale > 0) {
+          if (shouldPatchDuration(dur, movieTimescale)) {
             dv.setUint32(bodyStart + 16, Math.round(durationSec * movieTimescale), false);
           }
         } else if (version === 1 && bodyStart + 32 <= bodyEnd) {
@@ -262,7 +270,8 @@ export function patchMp4DurationBuffer(input: ArrayBuffer, durationMs: number): 
           const durHi = dv.getUint32(bodyStart + 24, false);
           const durLo = dv.getUint32(bodyStart + 28, false);
           if (ts > 0) movieTimescale = ts;
-          if (durHi === 0 && durLo === 0 && movieTimescale > 0) {
+          const existing = durHi * 4294967296 + durLo;
+          if (shouldPatchDuration(existing, movieTimescale)) {
             const total = Math.round(durationSec * movieTimescale);
             dv.setUint32(bodyStart + 24, Math.floor(total / 4294967296), false);
             dv.setUint32(bodyStart + 28, total >>> 0, false);
@@ -272,13 +281,14 @@ export function patchMp4DurationBuffer(input: ArrayBuffer, durationMs: number): 
         const version = copy[bodyStart];
         if (version === 0 && bodyStart + 24 <= bodyEnd) {
           const dur = dv.getUint32(bodyStart + 20, false);
-          if (dur === 0 && movieTimescale > 0) {
+          if (shouldPatchDuration(dur, movieTimescale)) {
             dv.setUint32(bodyStart + 20, Math.round(durationSec * movieTimescale), false);
           }
         } else if (version === 1 && bodyStart + 36 <= bodyEnd) {
           const durHi = dv.getUint32(bodyStart + 28, false);
           const durLo = dv.getUint32(bodyStart + 32, false);
-          if (durHi === 0 && durLo === 0 && movieTimescale > 0) {
+          const existing = durHi * 4294967296 + durLo;
+          if (shouldPatchDuration(existing, movieTimescale)) {
             const total = Math.round(durationSec * movieTimescale);
             dv.setUint32(bodyStart + 28, Math.floor(total / 4294967296), false);
             dv.setUint32(bodyStart + 32, total >>> 0, false);
@@ -289,14 +299,15 @@ export function patchMp4DurationBuffer(input: ArrayBuffer, durationMs: number): 
         if (version === 0 && bodyStart + 20 <= bodyEnd) {
           const ts = dv.getUint32(bodyStart + 12, false);
           const dur = dv.getUint32(bodyStart + 16, false);
-          if (dur === 0 && ts > 0) {
+          if (shouldPatchDuration(dur, ts)) {
             dv.setUint32(bodyStart + 16, Math.round(durationSec * ts), false);
           }
         } else if (version === 1 && bodyStart + 32 <= bodyEnd) {
           const ts = dv.getUint32(bodyStart + 20, false);
           const durHi = dv.getUint32(bodyStart + 24, false);
           const durLo = dv.getUint32(bodyStart + 28, false);
-          if (durHi === 0 && durLo === 0 && ts > 0) {
+          const existing = durHi * 4294967296 + durLo;
+          if (shouldPatchDuration(existing, ts)) {
             const total = Math.round(durationSec * ts);
             dv.setUint32(bodyStart + 24, Math.floor(total / 4294967296), false);
             dv.setUint32(bodyStart + 28, total >>> 0, false);
@@ -306,13 +317,14 @@ export function patchMp4DurationBuffer(input: ArrayBuffer, durationMs: number): 
         const version = copy[bodyStart];
         if (version === 0 && bodyStart + 8 <= bodyEnd) {
           const dur = dv.getUint32(bodyStart + 4, false);
-          if (dur === 0 && movieTimescale > 0) {
+          if (shouldPatchDuration(dur, movieTimescale)) {
             dv.setUint32(bodyStart + 4, Math.round(durationSec * movieTimescale), false);
           }
         } else if (version === 1 && bodyStart + 12 <= bodyEnd) {
           const durHi = dv.getUint32(bodyStart + 4, false);
           const durLo = dv.getUint32(bodyStart + 8, false);
-          if (durHi === 0 && durLo === 0 && movieTimescale > 0) {
+          const existing = durHi * 4294967296 + durLo;
+          if (shouldPatchDuration(existing, movieTimescale)) {
             const total = Math.round(durationSec * movieTimescale);
             dv.setUint32(bodyStart + 4, Math.floor(total / 4294967296), false);
             dv.setUint32(bodyStart + 8, total >>> 0, false);

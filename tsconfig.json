@@ -26,5 +26,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["dist", "**/*.test.ts"]
+  "exclude": ["dist", "github-release", "upload-patch", "**/*.test.ts"]
 }
