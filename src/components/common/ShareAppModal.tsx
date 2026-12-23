@@ -12,16 +12,19 @@ import {
 import { FacebookIcon, TelegramIcon, WhatsAppIcon, XIcon } from './SocialIcons';
 import { useAppSettings } from '../../hooks/useAppSettings';
 import { BACK_PRIORITY, useBackHandler } from '../../lib/backNavigation';
+import { resolveDynamicAppBrand } from '../../lib/appBrand';
 
 interface ShareAppModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const APP_SHARE_URL = 'https://rooh.samirb.com';
-
 export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose }) => {
-  const { locale } = useAppSettings();
+  const { locale, t } = useAppSettings();
+  const brand = resolveDynamicAppBrand();
+  const appShareUrl = brand.url;
+  const appDomain = brand.domain;
+  const appName = t.meta.appName;
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -30,7 +33,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
-    QRCode.toDataURL(APP_SHARE_URL, {
+    QRCode.toDataURL(appShareUrl, {
       width: 480,
       margin: 2,
       color: {
@@ -46,23 +49,21 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
     return () => {
       active = false;
     };
-  }, [isOpen]);
+  }, [isOpen, appShareUrl]);
 
   if (!isOpen) return null;
 
-  const shareTextAr =
-    'تطبيق «رووح» — صدقة جارية، القرآن الكريم بالرسم العثماني، التفسير الميسر، الأذكار، المسبحة، مواقيت الصلاة والقبلة مجاناً وبلا إعلانات أو إنترنت:\nhttps://rooh.samirb.com\n\nقال ﷺ: «مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»';
-  const shareTextEn =
-    'Rouh — Free, Ad-Free Offline Quran, Tafsir, Adhkar, Tasbih, Prayer Times & Qibla PWA:\nhttps://rooh.samirb.com\n\nProphet Muhammad ﷺ said: "Whoever guides someone to goodness will have a reward like one who did it." (Muslim)';
+  const shareTextAr = `تطبيق «${appName}» — صدقة جارية، القرآن الكريم بالرسم العثماني، التفسير الميسر، الأذكار، المسبحة، مواقيت الصلاة والقبلة مجاناً وبلا إعلانات أو إنترنت:\n${appShareUrl}\n\nقال ﷺ: «مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»`;
+  const shareTextEn = `${appName} — Free, Ad-Free Offline Quran, Tafsir, Adhkar, Tasbih, Prayer Times & Qibla PWA:\n${appShareUrl}\n\nProphet Muhammad ﷺ said: "Whoever guides someone to goodness will have a reward like one who did it." (Muslim)`;
   const shareText = locale === 'ar' ? shareTextAr : shareTextEn;
 
   const handleNativeShare = async () => {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: locale === 'ar' ? 'رووح — القرآن الكريم والأذكار' : 'Rouh — Quran & Adhkar',
+          title: locale === 'ar' ? `${appName} — القرآن الكريم والأذكار` : `${appName} — Quran & Adhkar`,
           text: shareText,
-          url: APP_SHARE_URL,
+          url: appShareUrl,
         });
         return;
       } catch {
@@ -75,7 +76,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
 
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(APP_SHARE_URL);
+      await navigator.clipboard.writeText(appShareUrl);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -87,7 +88,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
     if (!qrDataUrl) return;
     const link = document.createElement('a');
     link.href = qrDataUrl;
-    link.download = 'rooh-qr.png';
+    link.download = `${appDomain.replace(/[^a-z0-9.-]/gi, '-')}-qr.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -180,7 +181,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
               <div className="rounded-2xl border bg-white p-2.5 shadow-xs" style={{ borderColor: 'var(--border-subtle)' }}>
                 <img
                   src={qrDataUrl}
-                  alt="QR Code — rooh.samirb.com"
+                  alt={`QR Code — ${appDomain}`}
                   className="h-40 w-40 object-contain"
                 />
               </div>
@@ -191,7 +192,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
             )}
 
             <span className="text-xs font-bold tracking-wide" style={{ color: 'var(--accent)' }} dir="ltr">
-              rooh.samirb.com
+              {appDomain}
             </span>
           </div>
 
@@ -218,7 +219,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
               </a>
 
               <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(APP_SHARE_URL)}&text=${encodeURIComponent(shareText)}`}
+                href={`https://t.me/share/url?url=${encodeURIComponent(appShareUrl)}&text=${encodeURIComponent(shareText)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"
@@ -248,7 +249,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({ isOpen, onClose })
               </a>
 
               <a
-                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(APP_SHARE_URL)}`}
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(appShareUrl)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="smooth-press flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold"

@@ -84,6 +84,12 @@ export const SHARE_BACKGROUND_LIBRARY: ShareBackgroundOption[] = [
   },
 ];
 
+export interface ShareBrandWatermark {
+  qrImage: HTMLImageElement;
+  appName: string;
+  domain: string;
+}
+
 export interface RenderIslamicCardOptions {
   kind: ShareCardKind;
   title: string;
@@ -101,6 +107,7 @@ export interface RenderIslamicCardOptions {
   background?: ShareCardBackground;
   customBgImage?: HTMLImageElement | null;
   bgDimOpacity?: number;
+  qrWatermark?: ShareBrandWatermark | null;
 }
 
 export interface VideoFrameAnimationState {
@@ -853,6 +860,135 @@ export function drawIslamicCardFrame(
     const footerLabel = options.footerLabel ?? 'رووح · rooh.samirb.com';
     ctx.fillText(footerLabel, width / 2, height - (format === 'story' ? 112 : 76) * s);
   }
+
+  // 7. Optional Compact QR Code Watermark Badge (Default: OFF)
+  if (options.qrWatermark) {
+    const wm = options.qrWatermark;
+    const qrSize = Math.round(88 * s);
+    const pad = Math.round(10 * s);
+    const badgeW = qrSize + pad * 2;
+    const badgeH = qrSize + Math.round(42 * s);
+    const marginX = Math.round(74 * s);
+    const marginY = Math.round((format === 'story' ? 164 : 112) * s);
+    const bx = width - marginX - badgeW;
+    const by = height - marginY - badgeH;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+    ctx.strokeStyle = colors.border;
+    ctx.lineWidth = Math.max(1.5, 2 * s);
+    ctx.beginPath();
+    ctx.roundRect(bx, by, badgeW, badgeH, 16 * s);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.drawImage(wm.qrImage, bx + pad, by + pad, qrSize, qrSize);
+
+    ctx.fillStyle = '#0B2A21';
+    ctx.textAlign = 'center';
+    ctx.font = `700 ${Math.round(17 * s)}px "IBM Plex Sans Arabic", sans-serif`;
+    ctx.fillText(wm.appName, bx + badgeW / 2, by + pad + qrSize + Math.round(20 * s));
+    ctx.restore();
+  }
+}
+
+/**
+ * Draws a serene 2-second closing outro card for videos (App Name + dynamic QR Code + Domain).
+ */
+export function drawOutroSceneFrame(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  options: RenderIslamicCardOptions,
+  brand: ShareBrandWatermark,
+  locale: 'ar' | 'en',
+  progress: number
+): void {
+  const s = width / 1080;
+  const baseColors = PALETTES[options.palette];
+  const hasScenicBg =
+    (options.background ?? 'none') !== 'none' &&
+    (options.background !== 'custom' || Boolean(options.customBgImage));
+  const colors = hasScenicBg
+    ? {
+        bg: baseColors.bg,
+        bg2: baseColors.bg2,
+        border: '#E5C687',
+        ornament: '#F2D694',
+        text: '#FAF7F0',
+        meta: '#DCE5E1',
+      }
+    : baseColors;
+
+  if (hasScenicBg && options.background) {
+    drawProceduralBackground(
+      ctx,
+      width,
+      height,
+      options.background,
+      options.customBgImage,
+      Math.max(0.55, options.bgDimOpacity ?? 0.55),
+      progress * 2
+    );
+  } else if (colors.bg2) {
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, colors.bg);
+    grad.addColorStop(1, colors.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+  } else {
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  // Classic double frame
+  ctx.strokeStyle = colors.border;
+  ctx.lineWidth = 3 * s;
+  ctx.strokeRect(48 * s, 48 * s, width - 96 * s, height - 96 * s);
+  ctx.lineWidth = 1.2 * s;
+  ctx.strokeRect(62 * s, 62 * s, width - 124 * s, height - 124 * s);
+
+  const alpha = Math.min(1, progress * 3.2);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const cx = width / 2;
+  const cy = height / 2;
+
+  drawIslamicOrnamentHeader(ctx, cx, cy - 235 * s, colors.ornament, s * 1.15);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = colors.text;
+  ctx.font = `700 ${Math.round(58 * s)}px "IBM Plex Sans Arabic", sans-serif`;
+  ctx.fillText(brand.appName, cx, cy - 145 * s);
+
+  // Scannable QR Card
+  const qrSize = Math.round(256 * s);
+  const qrPad = Math.round(20 * s);
+  const cardSize = qrSize + qrPad * 2;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.strokeStyle = colors.border;
+  ctx.lineWidth = 3 * s;
+  ctx.beginPath();
+  ctx.roundRect(cx - cardSize / 2, cy - 102 * s, cardSize, cardSize, 28 * s);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.drawImage(brand.qrImage, cx - qrSize / 2, cy - 102 * s + qrPad, qrSize, qrSize);
+
+  ctx.fillStyle = colors.ornament;
+  ctx.font = `700 ${Math.round(30 * s)}px "IBM Plex Sans Arabic", sans-serif`;
+  ctx.fillText(brand.domain, cx, cy + cardSize - 56 * s);
+
+  ctx.fillStyle = colors.meta;
+  ctx.font = `500 ${Math.round(24 * s)}px "IBM Plex Sans Arabic", sans-serif`;
+  ctx.fillText(
+    locale === 'ar'
+      ? 'امسح الرمز لفتح التطبيق ومشاركته كصدقة جارية'
+      : 'Scan QR to open & share the app',
+    cx,
+    cy + cardSize - 10 * s
+  );
+  ctx.restore();
 }
 
 /**

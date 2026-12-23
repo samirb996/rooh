@@ -3,7 +3,9 @@ import { AUDIO_CACHE_NAME, getAyahAudioUrl } from './audioCache';
 import { fixVideoBlobDuration } from './mediaDurationFix';
 import {
   drawIslamicCardFrame,
+  drawOutroSceneFrame,
   type RenderIslamicCardOptions,
+  type ShareBrandWatermark,
   type ShareCardFormat,
 } from './shareImage';
 
@@ -29,6 +31,9 @@ export interface ExportAyahVideoOptions {
   cardOptions: RenderIslamicCardOptions;
   displayMode: VideoDisplayMode;
   locale: 'ar' | 'en';
+  /** Optional 2-second closing outro card with dynamic QR Code & app name (default: false) */
+  includeOutroCard?: boolean;
+  outroBrand?: ShareBrandWatermark | null;
   onProgress?: (progress: VideoExportProgress) => void;
   signal?: AbortSignal;
 }
@@ -41,6 +46,7 @@ export interface ExportAyahVideoResult {
 }
 
 export const MAX_VIDEO_AYAHS = 7;
+export const OUTRO_CARD_DURATION_SEC = 2.0;
 
 interface DecodedSegment {
   ayah: VideoExportAyah;
@@ -385,12 +391,15 @@ async function exportWithWebCodecsMp4(params: {
         ? `بصوت القارئ: ${options.reciterName}`
         : `Reciter: ${options.reciterName}`;
 
+    const hasOutroCard = Boolean(options.includeOutroCard && options.outroBrand);
+    const contentDurationSec = totalDurationSec - (hasOutroCard ? OUTRO_CARD_DURATION_SEC : 0);
+
     for (let frameIdx = 0; frameIdx < totalFrames; frameIdx += 1) {
       if (options.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
       if (encodeError) throw encodeError;
 
       const elapsed = frameIdx / FPS;
-      const audioLevel = computeFrameAudioLevel(mixedAudio, elapsed);
+      const inOutro = hasOutroCard && options.outroBrand && elapsed >= contentDurationSec;
 
       let activeIdx = segments.length - 1;
       for (let i = 0; i < segments.length; i += 1) {
@@ -399,41 +408,59 @@ async function exportWithWebCodecsMp4(params: {
           break;
         }
       }
-      const activeSeg = segments[activeIdx];
-      const segDur = Math.max(0.5, activeSeg.endSec - activeSeg.startSec);
-      const slideProgress = Math.max(0, Math.min(1, (elapsed - activeSeg.startSec) / segDur));
 
-      const frameBody =
-        options.displayMode === 'synced'
-          ? activeSeg.ayah.formattedText
-          : options.cardOptions.bodyText;
+      if (inOutro && options.outroBrand) {
+        const outroProgress = Math.max(
+          0,
+          Math.min(1, (elapsed - contentDurationSec) / OUTRO_CARD_DURATION_SEC)
+        );
+        drawOutroSceneFrame(
+          ctx,
+          width,
+          height,
+          options.cardOptions,
+          options.outroBrand,
+          options.locale,
+          outroProgress
+        );
+      } else {
+        const audioLevel = computeFrameAudioLevel(mixedAudio, elapsed);
+        const activeSeg = segments[activeIdx];
+        const segDur = Math.max(0.5, activeSeg.endSec - activeSeg.startSec);
+        const slideProgress = Math.max(0, Math.min(1, (elapsed - activeSeg.startSec) / segDur));
 
-      const slideBadge =
-        options.displayMode === 'synced' && segments.length > 1
-          ? options.locale === 'ar'
-            ? `الآية ${activeIdx + 1} من ${segments.length}`
-            : `Ayah ${activeIdx + 1} of ${segments.length}`
-          : undefined;
+        const frameBody =
+          options.displayMode === 'synced'
+            ? activeSeg.ayah.formattedText
+            : options.cardOptions.bodyText;
 
-      drawIslamicCardFrame(
-        ctx,
-        width,
-        height,
-        {
-          ...options.cardOptions,
-          bodyText: frameBody,
-          showBasmalah:
-            Boolean(options.cardOptions.showBasmalah) &&
-            (options.displayMode === 'all' || activeIdx === 0),
-        },
-        {
-          timeSec: elapsed,
-          slideProgress: activeIdx === 0 && elapsed < INTRO_SEC ? 0.5 : slideProgress,
-          audioLevel,
-          reciterName: reciterLabel,
-          slideBadge,
-        }
-      );
+        const slideBadge =
+          options.displayMode === 'synced' && segments.length > 1
+            ? options.locale === 'ar'
+              ? `الآية ${activeIdx + 1} من ${segments.length}`
+              : `Ayah ${activeIdx + 1} of ${segments.length}`
+            : undefined;
+
+        drawIslamicCardFrame(
+          ctx,
+          width,
+          height,
+          {
+            ...options.cardOptions,
+            bodyText: frameBody,
+            showBasmalah:
+              Boolean(options.cardOptions.showBasmalah) &&
+              (options.displayMode === 'all' || activeIdx === 0),
+          },
+          {
+            timeSec: elapsed,
+            slideProgress: activeIdx === 0 && elapsed < INTRO_SEC ? 0.5 : slideProgress,
+            audioLevel,
+            reciterName: reciterLabel,
+            slideBadge,
+          }
+        );
+      }
 
       const frame = new VideoFrame(canvas, {
         timestamp: frameIdx * frameDurationUs,
@@ -665,15 +692,13 @@ async function exportWithMediaRecorderFallback(params: {
         activeSources.push(source);
       }
 
+      const hasOutroCard = Boolean(options.includeOutroCard && options.outroBrand);
+      const contentDurationSec = totalDurationSec - (hasOutroCard ? OUTRO_CARD_DURATION_SEC : 0);
+
       const renderLoop = () => {
         if (options.signal?.aborted || cleaned) return;
         const elapsed = Math.max(0, audioCtx.currentTime - audioBaseTime);
-
-        analyser.getByteFrequencyData(freqData);
-        let sum = 0;
-        const binCount = Math.min(28, freqData.length);
-        for (let b = 0; b < binCount; b += 1) sum += freqData[b];
-        const audioLevel = binCount > 0 ? Math.min(1, sum / (binCount * 165)) : 0.2;
+        const inOutro = hasOutroCard && options.outroBrand && elapsed >= contentDurationSec;
 
         let activeIdx = segments.length - 1;
         for (let i = 0; i < segments.length; i += 1) {
@@ -682,37 +707,60 @@ async function exportWithMediaRecorderFallback(params: {
             break;
           }
         }
-        const activeSeg = segments[activeIdx];
-        const segDur = Math.max(0.5, activeSeg.endSec - activeSeg.startSec);
-        const slideProgress = Math.max(0, Math.min(1, (elapsed - activeSeg.startSec) / segDur));
 
-        drawIslamicCardFrame(
-          ctx,
-          width,
-          height,
-          {
-            ...options.cardOptions,
-            bodyText:
-              options.displayMode === 'synced'
-                ? activeSeg.ayah.formattedText
-                : options.cardOptions.bodyText,
-            showBasmalah:
-              Boolean(options.cardOptions.showBasmalah) &&
-              (options.displayMode === 'all' || activeIdx === 0),
-          },
-          {
-            timeSec: elapsed,
-            slideProgress: activeIdx === 0 && elapsed < INTRO_SEC ? 0.5 : slideProgress,
-            audioLevel,
-            reciterName: reciterLabel,
-            slideBadge:
-              options.displayMode === 'synced' && segments.length > 1
-                ? options.locale === 'ar'
-                  ? `الآية ${activeIdx + 1} من ${segments.length}`
-                  : `Ayah ${activeIdx + 1} of ${segments.length}`
-                : undefined,
-          }
-        );
+        if (inOutro && options.outroBrand) {
+          const outroProgress = Math.max(
+            0,
+            Math.min(1, (elapsed - contentDurationSec) / OUTRO_CARD_DURATION_SEC)
+          );
+          drawOutroSceneFrame(
+            ctx,
+            width,
+            height,
+            options.cardOptions,
+            options.outroBrand,
+            options.locale,
+            outroProgress
+          );
+        } else {
+          analyser.getByteFrequencyData(freqData);
+          let sum = 0;
+          const binCount = Math.min(28, freqData.length);
+          for (let b = 0; b < binCount; b += 1) sum += freqData[b];
+          const audioLevel = binCount > 0 ? Math.min(1, sum / (binCount * 165)) : 0.2;
+
+          const activeSeg = segments[activeIdx];
+          const segDur = Math.max(0.5, activeSeg.endSec - activeSeg.startSec);
+          const slideProgress = Math.max(0, Math.min(1, (elapsed - activeSeg.startSec) / segDur));
+
+          drawIslamicCardFrame(
+            ctx,
+            width,
+            height,
+            {
+              ...options.cardOptions,
+              bodyText:
+                options.displayMode === 'synced'
+                  ? activeSeg.ayah.formattedText
+                  : options.cardOptions.bodyText,
+              showBasmalah:
+                Boolean(options.cardOptions.showBasmalah) &&
+                (options.displayMode === 'all' || activeIdx === 0),
+            },
+            {
+              timeSec: elapsed,
+              slideProgress: activeIdx === 0 && elapsed < INTRO_SEC ? 0.5 : slideProgress,
+              audioLevel,
+              reciterName: reciterLabel,
+              slideBadge:
+                options.displayMode === 'synced' && segments.length > 1
+                  ? options.locale === 'ar'
+                    ? `الآية ${activeIdx + 1} من ${segments.length}`
+                    : `Ayah ${activeIdx + 1} of ${segments.length}`
+                  : undefined,
+            }
+          );
+        }
 
         const recPercent = 20 + Math.min(78, Math.round((elapsed / totalDurationSec) * 78));
         options.onProgress?.({
@@ -803,7 +851,8 @@ export async function exportAyahRecitationVideo(
       timelineCursor = endSec + GAP_SEC;
     }
 
-    const totalDurationSec = Math.max(1.5, timelineCursor - GAP_SEC + OUTRO_SEC);
+    const outroExtra = options.includeOutroCard && options.outroBrand ? OUTRO_CARD_DURATION_SEC : 0;
+    const totalDurationSec = Math.max(1.5, timelineCursor - GAP_SEC + OUTRO_SEC) + outroExtra;
 
     // 2. Try PRIMARY WebCodecs + mp4-muxer (100% WhatsApp/IG/TikTok compliant progressive H.264/AAC MP4)
     if (isWebCodecsMp4Supported()) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlignCenter,
   AlignRight,
@@ -10,23 +10,27 @@ import {
   ImagePlus,
   Loader2,
   Palette,
+  Pause,
+  Play,
+  QrCode,
   RectangleVertical,
   RotateCcw,
   Share2,
   SlidersHorizontal,
   Square,
   Trash2,
-  Type,
   Volume2,
   X,
 } from 'lucide-react';
 import { FacebookIcon, TelegramIcon, WhatsAppIcon, XIcon } from './SocialIcons';
 import { useAppSettings } from '../../hooks/useAppSettings';
 import { BACK_PRIORITY, useBackHandler } from '../../lib/backNavigation';
-import { VERIFIED_RECITERS } from '../../lib/audioCache';
+import { resolveAyahPlaybackSrc, VERIFIED_RECITERS } from '../../lib/audioCache';
+import { loadDynamicQrImage, resolveDynamicAppBrand } from '../../lib/appBrand';
 import {
   renderIslamicCardCanvas,
   SHARE_BACKGROUND_LIBRARY,
+  type ShareBrandWatermark,
   type ShareCardBackground,
   type ShareCardFontScale,
   type ShareCardFormat,
@@ -95,7 +99,7 @@ const FONT_SCALE_OPTIONS: Array<{ id: ShareCardFontScale; ar: string; en: string
   { id: 'xl', ar: 'كبير جداً', en: 'XL' },
 ];
 
-type StudioTab = 'format' | 'background' | 'design' | 'text';
+type StudioTab = 'setup' | 'style' | 'options';
 type ExportMode = 'image' | 'video';
 
 function dataUrlToBlob(dataUrl: string): Blob | null {
@@ -122,8 +126,11 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
   videoAyahs,
 }) => {
   const { settings, locale, t, formatNum } = useAppSettings();
+  const appBrand = useMemo(() => resolveDynamicAppBrand(), []);
+  const appName = t.meta.appName;
+
   const [exportMode, setExportMode] = useState<ExportMode>('image');
-  const [studioTab, setStudioTab] = useState<StudioTab>('format');
+  const [studioTab, setStudioTab] = useState<StudioTab>('setup');
 
   // Visual Customization State
   const [palette, setPalette] = useState<ShareCardPalette>('emerald');
@@ -134,6 +141,11 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
   const [showHeader, setShowHeader] = useState<boolean>(true);
   const [showFooter, setShowFooter] = useState<boolean>(true);
   const [showBasmalah, setShowBasmalah] = useState<boolean>(false);
+
+  // Automatic Dynamic Brand QR Watermark & 2s Outro Scene (BOTH DEFAULT: OFF)
+  const [showQrWatermark, setShowQrWatermark] = useState<boolean>(false);
+  const [includeOutroCard, setIncludeOutroCard] = useState<boolean>(false);
+  const [qrImage, setQrImage] = useState<HTMLImageElement | null>(null);
 
   // Background Library + Custom Local Photo State
   const [background, setBackground] = useState<ShareCardBackground>('none');
@@ -146,10 +158,16 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
   const [previewDataUrl, setPreviewDataUrl] = useState<string | null>(null);
   const [canvasBlob, setCanvasBlob] = useState<Blob | null>(null);
   const [statusKey, setStatusKey] = useState<
-    'renderError' | 'savedSuccess' | 'copiedText' | 'videoError' | 'videoSaved' | null
+    | 'renderError'
+    | 'savedSuccess'
+    | 'copiedText'
+    | 'videoError'
+    | 'videoSaved'
+    | 'previewAudioError'
+    | null
   >(null);
 
-  // Video Export State (Client-Side Zero-Cost Reciter Audio + HD Canvas)
+  // Video Export State (Client-Side Zero-Cost Reciter Audio + Progressive HD MP4)
   const canExportVideo = Boolean(videoAyahs && videoAyahs.length > 0 && isVideoExportSupported());
   const [videoReciterId, setVideoReciterId] = useState<string>(
     settings.reciterId || VERIFIED_RECITERS[0].id
@@ -163,32 +181,81 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
   } | null>(null);
   const videoAbortRef = useRef<AbortController | null>(null);
 
+  // Reciter Audio Preview State (Listen to the selected Ayah before exporting!)
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const previewRevokeRef = useRef<(() => void) | null>(null);
+  const [isPreviewLoading, setIsPreviewLoading] = useState<boolean>(false);
+  const [isPreviewPlaying, setIsPreviewPlaying] = useState<boolean>(false);
+
+  const stopAudioPreview = () => {
+    if (previewAudioRef.current) {
+      previewAudioRef.current.pause();
+      previewAudioRef.current.currentTime = 0;
+    }
+    if (previewRevokeRef.current) {
+      previewRevokeRef.current();
+      previewRevokeRef.current = null;
+    }
+    setIsPreviewPlaying(false);
+    setIsPreviewLoading(false);
+  };
+
+  // Lazy-load dynamic QR Code image ONLY when user turns ON watermark or 2s outro
+  useEffect(() => {
+    if (!showQrWatermark && !includeOutroCard) return;
+    let active = true;
+    loadDynamicQrImage(appBrand.url)
+      .then((img) => {
+        if (active) setQrImage(img);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [showQrWatermark, includeOutroCard, appBrand.url]);
+
+  const brandWatermark: ShareBrandWatermark | null = useMemo(() => {
+    if (!qrImage) return null;
+    return {
+      qrImage,
+      appName,
+      domain: appBrand.domain,
+    };
+  }, [qrImage, appName, appBrand.domain]);
+
   // Wire into hierarchical Back Navigation
   useBackHandler(
     Boolean(card),
     () => {
+      stopAudioPreview();
       videoAbortRef.current?.abort();
       onClose();
     },
     BACK_PRIORITY.MODAL
   );
 
-  // Cleanup custom photo URL & generated video URL on unmount
+  // Cleanup URLs & audio on unmount
   useEffect(() => {
     return () => {
+      stopAudioPreview();
       videoAbortRef.current?.abort();
       if (customBgPreviewUrl) URL.revokeObjectURL(customBgPreviewUrl);
       if (generatedVideo?.url) URL.revokeObjectURL(generatedVideo.url);
     };
   }, []);
 
-  // Invalidate previously rendered video when visual settings or ayahs change
   const clearGeneratedVideo = () => {
     setGeneratedVideo((prev) => {
       if (prev?.url) URL.revokeObjectURL(prev.url);
       return null;
     });
   };
+
+  // Stop audio preview if reciter or selected ayahs change
+  const firstVideoAyah = videoAyahs?.[0];
+  useEffect(() => {
+    stopAudioPreview();
+  }, [videoReciterId, firstVideoAyah?.surahNumber, firstVideoAyah?.nInSurah, exportMode]);
 
   // Sync default Basmalah toggle when switching cards
   const defaultBasmalah = Boolean(card?.defaultShowBasmalah);
@@ -209,6 +276,8 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
     showHeader,
     showFooter,
     showBasmalah,
+    showQrWatermark,
+    includeOutroCard,
     background,
     bgDimOpacity,
     customBgImage,
@@ -220,7 +289,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
   const cardTitle = card?.title ?? '';
   const cardBodyText = card?.bodyText ?? '';
   const cardSourceText = card?.sourceText;
-  const cardFooterLabel = card?.footerLabel ?? 'رووح · rooh.samirb.com';
+  const cardFooterLabel = card?.footerLabel ?? `${appName} · ${appBrand.domain}`;
   const cardAllowBasmalah = Boolean(card?.allowBasmalah);
 
   useEffect(() => {
@@ -244,6 +313,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
       background,
       customBgImage,
       bgDimOpacity,
+      qrWatermark: showQrWatermark ? brandWatermark : null,
     })
       .then((canvas) => {
         if (cancelled) return;
@@ -282,6 +352,8 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
     showHeader,
     showFooter,
     showBasmalah,
+    showQrWatermark,
+    brandWatermark,
     background,
     customBgImage,
     bgDimOpacity,
@@ -293,10 +365,47 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
     card.title,
     card.allowBasmalah && showBasmalah ? 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ' : null,
     card.bodyText,
-    card.sourceText || card.footerLabel || 'رووح · https://rooh.samirb.com',
+    card.sourceText || card.footerLabel || `${appName} · ${appBrand.url}`,
   ]
     .filter(Boolean)
     .join('\n\n');
+
+  const handleToggleAudioPreview = async () => {
+    if (!firstVideoAyah) return;
+    if (isPreviewPlaying || isPreviewLoading) {
+      stopAudioPreview();
+      return;
+    }
+
+    setStatusKey(null);
+    setIsPreviewLoading(true);
+    try {
+      const resolved = await resolveAyahPlaybackSrc(
+        videoReciterId,
+        firstVideoAyah.surahNumber,
+        firstVideoAyah.nInSurah
+      );
+      if (previewRevokeRef.current) previewRevokeRef.current();
+      previewRevokeRef.current = resolved.revoke ?? null;
+
+      const audio = previewAudioRef.current;
+      if (!audio) {
+        setIsPreviewLoading(false);
+        return;
+      }
+      audio.src = resolved.src;
+      await audio.play();
+      setIsPreviewPlaying(true);
+      setIsPreviewLoading(false);
+    } catch {
+      stopAudioPreview();
+      setStatusKey('previewAudioError');
+      window.setTimeout(
+        () => setStatusKey((prev) => (prev === 'previewAudioError' ? null : prev)),
+        2600
+      );
+    }
+  };
 
   const handleCustomBgFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -376,6 +485,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
 
   const handleGenerateVideo = async () => {
     if (!videoAyahs || videoAyahs.length === 0 || isExportingVideo) return;
+    stopAudioPreview();
     videoAbortRef.current?.abort();
     const controller = new AbortController();
     videoAbortRef.current = controller;
@@ -395,12 +505,26 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
     const reciterLocalized = t.quran.audio.reciters[chosenReciter.id]?.name ?? chosenReciter.name;
 
     try {
+      // Ensure dynamic QR image is ready if watermark or 2s outro card is enabled
+      let activeBrand: ShareBrandWatermark | null = brandWatermark;
+      if ((showQrWatermark || includeOutroCard) && !activeBrand) {
+        const loadedQr = await loadDynamicQrImage(appBrand.url);
+        setQrImage(loadedQr);
+        activeBrand = {
+          qrImage: loadedQr,
+          appName,
+          domain: appBrand.domain,
+        };
+      }
+
       const result = await exportAyahRecitationVideo({
         ayahs: videoAyahs,
         reciterId: chosenReciter.id,
         reciterName: reciterLocalized,
         displayMode: videoDisplayMode,
         locale,
+        includeOutroCard,
+        outroBrand: includeOutroCard ? activeBrand : null,
         signal: controller.signal,
         onProgress: (prog) => setVideoProgress(prog),
         cardOptions: {
@@ -420,6 +544,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
           background,
           customBgImage,
           bgDimOpacity,
+          qrWatermark: showQrWatermark ? activeBrand : null,
         },
       });
       const url = URL.createObjectURL(result.blob);
@@ -481,15 +606,19 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
           ? locale === 'ar'
             ? 'تم حفظ الفيديو على جهازك بنجاح ✓'
             : 'Video saved to your device ✓'
-          : statusKey === 'videoError'
+          : statusKey === 'previewAudioError'
             ? locale === 'ar'
-              ? 'تعذر توليد الفيديو — تأكد من الاتصال بالإنترنت لتنزيل تلاوة القارئ أو حمّل السورة مسبقاً.'
-              : 'Could not export video — check internet for reciter audio or cache surah offline.'
-            : statusKey === 'copiedText'
+              ? 'تعذر تشغيل معاينة القارئ — تحقق من الإنترنت.'
+              : 'Could not play audio preview — check connection.'
+            : statusKey === 'videoError'
               ? locale === 'ar'
-                ? 'تم نسخ النص بنجاح ✓'
-                : 'Text copied ✓'
-              : null;
+                ? 'تعذر توليد الفيديو — تأكد من الاتصال لتنزيل تلاوة القارئ أو حمّل السورة مسبقاً.'
+                : 'Could not export video — check internet for reciter audio or cache surah offline.'
+              : statusKey === 'copiedText'
+                ? locale === 'ar'
+                  ? 'تم نسخ النص بنجاح ✓'
+                  : 'Text copied ✓'
+                : null;
 
   return (
     <div
@@ -508,7 +637,21 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
         className="hidden"
       />
 
-      {/* Top Bar with Image / Video+Reciter Mode Switch */}
+      {/* Hidden HTML5 Audio element for instant Reciter preview */}
+      <audio
+        ref={previewAudioRef}
+        preload="none"
+        onEnded={() => {
+          setIsPreviewPlaying(false);
+          setIsPreviewLoading(false);
+        }}
+        onError={() => {
+          stopAudioPreview();
+          setStatusKey('previewAudioError');
+        }}
+      />
+
+      {/* Top Bar with Simplified Image / Video Switch */}
       <div
         className="flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3"
         style={{
@@ -518,8 +661,11 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
       >
         <div className="flex min-w-0 items-center gap-1.5">
           <Share2 className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-          <h2 className="truncate text-xs font-bold sm:text-sm" style={{ color: 'var(--text-primary)' }}>
-            {locale === 'ar' ? 'استوديو التصدير' : 'Export Studio'}
+          <h2
+            className="truncate text-xs font-bold sm:text-sm"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {locale === 'ar' ? 'مشاركة وتصدير' : 'Share & Export'}
           </h2>
         </div>
 
@@ -555,7 +701,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
               }}
             >
               <Film className="h-3.5 w-3.5" />
-              <span>{locale === 'ar' ? 'فيديو + قارئ' : 'Video + Audio'}</span>
+              <span>{locale === 'ar' ? 'فيديو' : 'Video'}</span>
             </button>
           </div>
         )}
@@ -563,6 +709,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
         <button
           type="button"
           onClick={() => {
+            stopAudioPreview();
             videoAbortRef.current?.abort();
             onClose();
           }}
@@ -574,7 +721,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
         </button>
       </div>
 
-      {/* Live Preview Stage (Static Image OR Generated Video Player OR Recording Progress) */}
+      {/* Live Preview Stage */}
       <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-3">
         {exportMode === 'video' && generatedVideo ? (
           <video
@@ -597,7 +744,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
           </div>
         )}
 
-        {/* Live Video Recording Overlay */}
+        {/* Live Video Encoding Overlay */}
         {isExportingVideo && videoProgress && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
             <div
@@ -607,7 +754,10 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 borderColor: 'var(--border-strong)',
               }}
             >
-              <div className="flex items-center justify-center gap-2 text-xs font-bold" style={{ color: 'var(--accent)' }}>
+              <div
+                className="flex items-center justify-center gap-2 text-xs font-bold"
+                style={{ color: 'var(--accent)' }}
+              >
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span>
                   {videoProgress.phase === 'loading_audio'
@@ -616,11 +766,11 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                       : `Loading Ayah ${videoProgress.currentIndex} of ${videoProgress.totalCount}...`
                     : videoProgress.phase === 'recording'
                       ? locale === 'ar'
-                        ? `تسجيل الفيديو (الآية ${formatNum(videoProgress.currentIndex)} من ${formatNum(videoProgress.totalCount)})...`
-                        : `Recording HD Video (${videoProgress.currentIndex}/${videoProgress.totalCount})...`
+                        ? `إنشاء فيديو HD (${videoProgress.percent}%)...`
+                        : `Encoding HD MP4 (${videoProgress.percent}%)...`
                       : locale === 'ar'
                         ? 'حفظ ملف الفيديو النهائي...'
-                        : 'Finalizing video file...'}
+                        : 'Finalizing MP4...'}
                 </span>
               </div>
 
@@ -637,7 +787,10 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <div
+                className="flex items-center justify-between text-[11px]"
+                style={{ color: 'var(--text-muted)' }}
+              >
                 <span className="tabular-nums font-bold">{videoProgress.percent}%</span>
                 <button
                   type="button"
@@ -659,11 +812,15 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor:
-                statusKey === 'renderError' || statusKey === 'videoError'
+                statusKey === 'renderError' ||
+                statusKey === 'videoError' ||
+                statusKey === 'previewAudioError'
                   ? 'var(--danger)'
                   : 'var(--accent)',
               color:
-                statusKey === 'renderError' || statusKey === 'videoError'
+                statusKey === 'renderError' ||
+                statusKey === 'videoError' ||
+                statusKey === 'previewAudioError'
                   ? 'var(--danger)'
                   : 'var(--accent)',
             }}
@@ -673,7 +830,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
         )}
       </div>
 
-      {/* Scrollable Compact Customization Studio Dock */}
+      {/* Simplified 3-Tab Studio Dock */}
       <div
         className="pb-safe shrink-0 border-t"
         style={{
@@ -681,22 +838,22 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
           borderColor: 'var(--border-subtle)',
         }}
       >
-        {/* Always-Visible Multi-Ayah Selector Strip (when sharing Quran Ayahs) */}
+        {/* Always-Visible Multi-Ayah Selector Strip */}
         {topAddon && (
           <div className="border-b px-3 py-2" style={{ borderColor: 'var(--border-subtle)' }}>
             {topAddon}
           </div>
         )}
 
-        {/* Studio Tabs (4 Clean Tabs) */}
+        {/* 3 Clean Focused Tabs */}
         <div
-          className="grid grid-cols-4 border-b px-1.5 pt-1"
+          className="grid grid-cols-3 border-b px-2 pt-1"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           {(
             [
               {
-                id: 'format' as const,
+                id: 'setup' as const,
                 label:
                   exportMode === 'video'
                     ? locale === 'ar'
@@ -708,19 +865,14 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 Icon: exportMode === 'video' ? Volume2 : SlidersHorizontal,
               },
               {
-                id: 'background' as const,
-                label: locale === 'ar' ? 'الخلفيات' : 'Backgrounds',
-                Icon: ImageIcon,
-              },
-              {
-                id: 'design' as const,
-                label: locale === 'ar' ? 'القالب والألوان' : 'Style',
+                id: 'style' as const,
+                label: locale === 'ar' ? 'الخلفية والمظهر' : 'Style',
                 Icon: Palette,
               },
               {
-                id: 'text' as const,
-                label: locale === 'ar' ? 'الخط' : 'Text',
-                Icon: Type,
+                id: 'options' as const,
+                label: locale === 'ar' ? 'الخط والعلامة' : 'Brand & Text',
+                Icon: QrCode,
               },
             ] as const
           ).map(({ id, label, Icon }) => {
@@ -730,7 +882,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 key={id}
                 type="button"
                 onClick={() => setStudioTab(id)}
-                className="smooth-press flex min-h-[36px] items-center justify-center gap-1 border-b-2 px-1 text-[11px] font-bold transition-colors"
+                className="smooth-press flex min-h-[38px] items-center justify-center gap-1.5 border-b-2 px-1 text-[11px] font-bold transition-colors"
                 style={{
                   borderColor: active ? 'var(--accent)' : 'transparent',
                   color: active ? 'var(--accent)' : 'var(--text-secondary)',
@@ -744,31 +896,26 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
         </div>
 
         {/* Active Tab Controls */}
-        <div className="app-scroll max-h-[30dvh] space-y-2.5 px-3 py-2">
-          {studioTab === 'format' && (
+        <div className="app-scroll max-h-[32dvh] space-y-2.5 px-3 py-2.5">
+          {/* TAB 1: Setup (Reciter + Listen Preview + Sync + Aspect Ratio) */}
+          {studioTab === 'setup' && (
             <>
-              {/* Video Reciter & Sync Options (shown when Video+Reciter mode is active) */}
               {exportMode === 'video' && canExportVideo && (
                 <div
-                  className="space-y-2 rounded-xl border p-2"
+                  className="space-y-2 rounded-2xl border p-2.5"
                   style={{
                     backgroundColor: 'var(--bg-subtle)',
                     borderColor: 'var(--border-subtle)',
                   }}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="video-reciter-select"
-                      className="shrink-0 text-[11px] font-bold"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {locale === 'ar' ? 'القارئ:' : 'Reciter:'}
-                    </label>
+                  {/* Reciter Selector + Instant Play/Stop Audio Preview */}
+                  <div className="flex items-center gap-1.5">
                     <select
                       id="video-reciter-select"
+                      aria-label={locale === 'ar' ? 'اختيار القارئ' : 'Select Reciter'}
                       value={videoReciterId}
                       onChange={(e) => setVideoReciterId(e.target.value)}
-                      className="min-w-0 flex-1 rounded-lg border px-2 py-1 text-xs font-semibold"
+                      className="min-w-0 flex-1 rounded-xl border px-2.5 py-2 text-xs font-bold"
                       style={{
                         backgroundColor: 'var(--bg-surface)',
                         borderColor: 'var(--border-strong)',
@@ -782,13 +929,51 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                         </option>
                       ))}
                     </select>
+
+                    <button
+                      type="button"
+                      onClick={handleToggleAudioPreview}
+                      aria-label={
+                        isPreviewPlaying
+                          ? locale === 'ar'
+                            ? 'إيقاف المعاينة'
+                            : 'Stop preview'
+                          : locale === 'ar'
+                            ? 'استماع للآية بصوت القارئ'
+                            : 'Listen to ayah preview'
+                      }
+                      className="smooth-press flex h-[38px] shrink-0 items-center justify-center gap-1 rounded-xl border px-3 text-xs font-bold"
+                      style={{
+                        backgroundColor: isPreviewPlaying ? 'var(--accent)' : 'var(--accent-soft)',
+                        borderColor: 'var(--accent)',
+                        color: isPreviewPlaying ? 'var(--accent-text)' : 'var(--accent)',
+                      }}
+                    >
+                      {isPreviewLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : isPreviewPlaying ? (
+                        <Pause className="h-4 w-4" />
+                      ) : (
+                        <Play className="h-4 w-4" />
+                      )}
+                      <span>
+                        {isPreviewPlaying
+                          ? locale === 'ar'
+                            ? 'إيقاف'
+                            : 'Stop'
+                          : locale === 'ar'
+                            ? 'اسمع'
+                            : 'Listen'}
+                      </span>
+                    </button>
                   </div>
 
+                  {/* Clean Sync Toggle */}
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
                       onClick={() => setVideoDisplayMode('synced')}
-                      className="smooth-press rounded-lg border px-2 py-1.5 text-[11px] font-bold"
+                      className="smooth-press rounded-xl border px-2 py-1.5 text-[11px] font-bold"
                       style={{
                         backgroundColor:
                           videoDisplayMode === 'synced' ? 'var(--accent-soft)' : 'var(--bg-surface)',
@@ -805,7 +990,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setVideoDisplayMode('all')}
-                      className="smooth-press rounded-lg border px-2 py-1.5 text-[11px] font-bold"
+                      className="smooth-press rounded-xl border px-2 py-1.5 text-[11px] font-bold"
                       style={{
                         backgroundColor:
                           videoDisplayMode === 'all' ? 'var(--accent-soft)' : 'var(--bg-surface)',
@@ -822,8 +1007,8 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                   {videoAyahs && videoAyahs.length > MAX_VIDEO_AYAHS && (
                     <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
                       {locale === 'ar'
-                        ? `ملاحظة: حفاظاً على سرعة الجهاز، سيتضمن الفيديو أول ${formatNum(MAX_VIDEO_AYAHS)} آيات من التحديد.`
-                        : `Note: Video export includes the first ${MAX_VIDEO_AYAHS} selected ayahs for smooth performance.`}
+                        ? `سيتضمن الفيديو أول ${formatNum(MAX_VIDEO_AYAHS)} آيات من التحديد.`
+                        : `Video includes the first ${MAX_VIDEO_AYAHS} selected ayahs.`}
                     </p>
                   )}
                 </div>
@@ -834,7 +1019,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setFormat('story')}
-                  className="smooth-press flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-[11px] font-bold"
+                  className="smooth-press flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-[11px] font-bold"
                   style={{
                     backgroundColor:
                       format === 'story' ? 'var(--accent-soft)' : 'var(--bg-subtle)',
@@ -852,7 +1037,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setFormat('square')}
-                  className="smooth-press flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-[11px] font-bold"
+                  className="smooth-press flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-[11px] font-bold"
                   style={{
                     backgroundColor:
                       format === 'square' ? 'var(--accent-soft)' : 'var(--bg-subtle)',
@@ -870,7 +1055,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setFormat('portrait')}
-                  className="smooth-press flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-[11px] font-bold"
+                  className="smooth-press flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-[11px] font-bold"
                   style={{
                     backgroundColor:
                       format === 'portrait' ? 'var(--accent-soft)' : 'var(--bg-subtle)',
@@ -888,14 +1073,14 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
             </>
           )}
 
-          {studioTab === 'background' && (
+          {/* TAB 2: Background Library + Custom Upload + Frame Template + Color Themes */}
+          {studioTab === 'style' && (
             <>
-              {/* Custom Image Upload from Device + Clear */}
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="smooth-press flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold"
+                  className="smooth-press flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold"
                   style={{
                     backgroundColor:
                       background === 'custom' ? 'var(--accent-soft)' : 'var(--bg-subtle)',
@@ -911,8 +1096,8 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                         ? 'تغيير الخلفية المخصصة'
                         : 'Change Custom Photo'
                       : locale === 'ar'
-                        ? 'اختيار خلفية مخصصة من جهازك'
-                        : 'Upload Custom Background'}
+                        ? 'خلفية مخصصة من جهازك'
+                        : 'Upload Custom Photo'}
                   </span>
                 </button>
 
@@ -920,8 +1105,8 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                   <button
                     type="button"
                     onClick={handleClearCustomBg}
-                    aria-label={locale === 'ar' ? 'حذف الخلفية المخصصة' : 'Remove custom photo'}
-                    className="smooth-press flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl border"
+                    aria-label={locale === 'ar' ? 'حذف الخلفية' : 'Remove custom photo'}
+                    className="smooth-press flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-xl border"
                     style={{
                       backgroundColor: 'var(--danger-soft)',
                       borderColor: 'var(--danger)',
@@ -933,7 +1118,6 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 )}
               </div>
 
-              {/* Offline High-Res Procedural Background Library (0 KB static image bloat) */}
               <div className="grid grid-cols-4 gap-1.5">
                 {SHARE_BACKGROUND_LIBRARY.map((bg) => {
                   const active = background === bg.id;
@@ -942,7 +1126,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                       key={bg.id}
                       type="button"
                       onClick={() => setBackground(bg.id)}
-                      className="smooth-press flex flex-col items-center gap-1 rounded-xl border p-1.5 text-center"
+                      className="smooth-press flex flex-col items-center gap-1 rounded-xl border p-1 text-center"
                       style={{
                         backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                         borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
@@ -950,7 +1134,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                       }}
                     >
                       <span
-                        className="h-7 w-full rounded-lg border"
+                        className="h-6 w-full rounded-lg border"
                         style={{
                           background: bg.previewGradient,
                           borderColor: 'rgba(255,255,255,0.2)',
@@ -964,15 +1148,14 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 })}
               </div>
 
-              {/* Readability Dim Slider when scenic/custom background is active */}
               {background !== 'none' && (
-                <div className="flex items-center gap-2 pt-0.5">
+                <div className="flex items-center gap-2">
                   <label
                     htmlFor="bg-dim-slider"
                     className="shrink-0 text-[11px] font-semibold"
                     style={{ color: 'var(--text-secondary)' }}
                   >
-                    {locale === 'ar' ? 'تعتيم الخلفية' : 'Dim Overlay'}
+                    {locale === 'ar' ? 'التعتيم' : 'Dim'}
                   </label>
                   <input
                     id="bg-dim-slider"
@@ -991,12 +1174,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                   </span>
                 </div>
               )}
-            </>
-          )}
 
-          {studioTab === 'design' && (
-            <>
-              {/* 4 Islamic Decorative Frame Templates */}
               <div className="grid grid-cols-4 gap-1.5">
                 {TEMPLATE_OPTIONS.map((tpl) => {
                   const active = template === tpl.id;
@@ -1005,7 +1183,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                       key={tpl.id}
                       type="button"
                       onClick={() => setTemplate(tpl.id)}
-                      className="smooth-press flex min-h-[36px] items-center justify-center rounded-xl border px-1 text-[11px] font-bold"
+                      className="smooth-press flex min-h-[34px] items-center justify-center rounded-xl border px-1 text-[10px] font-bold"
                       style={{
                         backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                         borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
@@ -1018,7 +1196,6 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 })}
               </div>
 
-              {/* 8 Religious Color Themes */}
               <div className="grid grid-cols-4 gap-1.5">
                 {PALETTE_OPTIONS.map((p) => {
                   const active = palette === p.id && background === 'none';
@@ -1030,7 +1207,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                         setPalette(p.id);
                         if (background !== 'none') setBackground('none');
                       }}
-                      className="smooth-press flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-1.5 text-[11px] font-bold"
+                      className="smooth-press flex min-h-[34px] items-center justify-center gap-1 rounded-xl border px-1 text-[10px] font-bold"
                       style={{
                         backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                         borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
@@ -1038,7 +1215,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                       }}
                     >
                       <span
-                        className="h-3.5 w-3.5 shrink-0 rounded-full border"
+                        className="h-3 w-3 shrink-0 rounded-full border"
                         style={{
                           backgroundColor: p.swatch,
                           borderColor: 'var(--border-strong)',
@@ -1052,9 +1229,9 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
             </>
           )}
 
-          {studioTab === 'text' && (
+          {/* TAB 3: Text Controls + Optional Dynamic QR Watermark & 2s Outro Card (BOTH DEFAULT OFF) */}
+          {studioTab === 'options' && (
             <>
-              {/* Font Size & Alignment Row */}
               <div className="flex items-center gap-1.5">
                 <div className="grid flex-1 grid-cols-4 gap-1">
                   {FONT_SCALE_OPTIONS.map((fs) => {
@@ -1064,7 +1241,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                         key={fs.id}
                         type="button"
                         onClick={() => setFontScale(fs.id)}
-                        className="smooth-press flex min-h-[36px] items-center justify-center rounded-xl border px-1 text-[11px] font-bold"
+                        className="smooth-press flex min-h-[34px] items-center justify-center rounded-xl border px-1 text-[11px] font-bold"
                         style={{
                           backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                           borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
@@ -1082,7 +1259,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                     type="button"
                     onClick={() => setTextAlign('center')}
                     aria-label={locale === 'ar' ? 'توسيط النص' : 'Center text'}
-                    className="smooth-press flex h-[36px] w-[36px] items-center justify-center rounded-xl border"
+                    className="smooth-press flex h-[34px] w-[34px] items-center justify-center rounded-xl border"
                     style={{
                       backgroundColor:
                         textAlign === 'center' ? 'var(--accent-soft)' : 'var(--bg-subtle)',
@@ -1097,7 +1274,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                     type="button"
                     onClick={() => setTextAlign('right')}
                     aria-label={locale === 'ar' ? 'محاذاة لليمين' : 'Align right'}
-                    className="smooth-press flex h-[36px] w-[36px] items-center justify-center rounded-xl border"
+                    className="smooth-press flex h-[34px] w-[34px] items-center justify-center rounded-xl border"
                     style={{
                       backgroundColor:
                         textAlign === 'right' ? 'var(--accent-soft)' : 'var(--bg-subtle)',
@@ -1111,12 +1288,103 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 </div>
               </div>
 
+              {/* Automatic QR Branding Switches (Default: OFF) */}
+              <div
+                className="space-y-2 rounded-2xl border p-2.5"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <QrCode className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                    <div className="min-w-0">
+                      <p className="truncate text-[11px] font-bold" style={{ color: 'var(--text-primary)' }}>
+                        {locale === 'ar'
+                          ? `علامة مائية QR (${appName})`
+                          : `QR Watermark (${appName})`}
+                      </p>
+                      <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }} dir="ltr">
+                        {appBrand.domain}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showQrWatermark}
+                    onClick={() => setShowQrWatermark((v) => !v)}
+                    className="smooth-press rounded-full border px-3 py-1 text-[11px] font-bold"
+                    style={{
+                      backgroundColor: showQrWatermark ? 'var(--accent)' : 'var(--bg-surface)',
+                      borderColor: showQrWatermark ? 'var(--accent)' : 'var(--border-strong)',
+                      color: showQrWatermark ? 'var(--accent-text)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {showQrWatermark
+                      ? locale === 'ar'
+                        ? 'مفعّل'
+                        : 'ON'
+                      : locale === 'ar'
+                        ? 'مغلق'
+                        : 'OFF'}
+                  </button>
+                </div>
+
+                {canExportVideo && (
+                  <div
+                    className="flex items-center justify-between gap-2 border-t pt-2"
+                    style={{ borderColor: 'var(--border-subtle)' }}
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Film className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                      <div className="min-w-0">
+                        <p
+                          className="truncate text-[11px] font-bold"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          {locale === 'ar'
+                            ? 'مشهد ختامي (2 ثانية) بـ QR'
+                            : '2s Closing QR Outro Scene'}
+                        </p>
+                        <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                          {locale === 'ar'
+                            ? 'يُضاف تلقائياً في نهاية الفيديو'
+                            : 'Appended cleanly at end of video'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={includeOutroCard}
+                      onClick={() => setIncludeOutroCard((v) => !v)}
+                      className="smooth-press rounded-full border px-3 py-1 text-[11px] font-bold"
+                      style={{
+                        backgroundColor: includeOutroCard ? 'var(--accent)' : 'var(--bg-surface)',
+                        borderColor: includeOutroCard ? 'var(--accent)' : 'var(--border-strong)',
+                        color: includeOutroCard ? 'var(--accent-text)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      {includeOutroCard
+                        ? locale === 'ar'
+                          ? 'مفعّل'
+                          : 'ON'
+                        : locale === 'ar'
+                          ? 'مغلق'
+                          : 'OFF'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
               {/* Visibility Toggles */}
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
                   onClick={() => setShowHeader((v) => !v)}
-                  className="smooth-press flex min-h-[34px] items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold"
+                  className="smooth-press flex min-h-[32px] items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold"
                   style={{
                     backgroundColor: showHeader ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                     borderColor: showHeader ? 'var(--accent)' : 'var(--border-subtle)',
@@ -1130,7 +1398,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowFooter((v) => !v)}
-                  className="smooth-press flex min-h-[34px] items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold"
+                  className="smooth-press flex min-h-[32px] items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold"
                   style={{
                     backgroundColor: showFooter ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                     borderColor: showFooter ? 'var(--accent)' : 'var(--border-subtle)',
@@ -1145,7 +1413,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowBasmalah((v) => !v)}
-                    className="smooth-press flex min-h-[34px] items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold"
+                    className="smooth-press flex min-h-[32px] items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold"
                     style={{
                       backgroundColor: showBasmalah ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                       borderColor: showBasmalah ? 'var(--accent)' : 'var(--border-subtle)',
@@ -1153,7 +1421,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                     }}
                   >
                     {showBasmalah && <Check className="h-3 w-3" />}
-                    <span>{locale === 'ar' ? 'إظهار البسملة' : 'Show Basmalah'}</span>
+                    <span>{locale === 'ar' ? 'البسملة' : 'Basmalah'}</span>
                   </button>
                 )}
               </div>
@@ -1238,8 +1506,8 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                       ? 'جاري تجهيز الفيديو...'
                       : 'Generating Video...'
                     : locale === 'ar'
-                      ? 'توليد وتصدير فيديو HD بصوت القارئ'
-                      : 'Generate HD Video with Reciter Audio'}
+                      ? 'إنشاء وتصدير فيديو MP4 بصوت القارئ'
+                      : 'Create & Export HD MP4 Video'}
                 </span>
               </button>
             )
@@ -1313,7 +1581,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 </a>
 
                 <a
-                  href={`https://t.me/share/url?url=${encodeURIComponent('https://rooh.samirb.com')}&text=${encodeURIComponent(formattedPlainText)}`}
+                  href={`https://t.me/share/url?url=${encodeURIComponent(appBrand.url)}&text=${encodeURIComponent(formattedPlainText)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={locale === 'ar' ? 'تيليجرام' : 'Telegram'}
@@ -1343,7 +1611,7 @@ export const ShareIslamicCardModal: React.FC<ShareIslamicCardModalProps> = ({
                 </a>
 
                 <a
-                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://rooh.samirb.com')}&quote=${encodeURIComponent(formattedPlainText)}`}
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(appBrand.url)}&quote=${encodeURIComponent(formattedPlainText)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={locale === 'ar' ? 'فيسبوك' : 'Facebook'}
